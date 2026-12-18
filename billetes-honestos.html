@@ -204,6 +204,19 @@ body {
   .leyenda-btn span { display: none; }
   .leyenda-btn { padding: 0.55rem; }
 }
+
+/* En capítulos con audio, subir el switcher de tema para no chocar con la pill */
+body.has-audio .theme-switch { bottom: calc(16px + 68px); }
+
+/* ===== Spans de karaoke (narración cap 1) ===== */
+.prose .w { cursor: pointer; transition: color 0.25s ease, background-color 0.15s ease; border-radius: 2px; }
+.prose .w.leida  { color: var(--ink-soft); opacity: 0.85; }
+.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; }
+.prose .w.activa.hl { box-shadow: inset 0 -1.5px 0 rgba(255,122,24,0.95); }
+.prose .w.leida.hl  { opacity: 1; }
+body.karaoke-off .prose .w { cursor: text; }
+body.karaoke-off .prose .w.leida,
+body.karaoke-off .prose .w.activa { color: inherit; background-color: transparent; opacity: 1; padding: 0; }
 </style>
 </head>
 <body>
@@ -243,6 +256,7 @@ body {
     <a class="next" href="llegada-de-lucifer.html">La llegada de Lucifer →</a>
   </nav>
 </div>
+
 
 <button class="leyenda-btn" type="button" aria-label="Leyenda del libro" aria-controls="leyenda-modal">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -348,6 +362,7 @@ body {
   sync();
 })();
 </script>
+
 
 </body>
 </html>

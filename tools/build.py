@@ -27,6 +27,38 @@ CHAPTERS = [
     ("miedo-vuelva-lucifer", 6, "El miedo a que vuelva Lucifer"),
 ]
 
+# Solo este set de slugs tiene narración
+CHAPTERS_WITH_AUDIO = {"barrio-sin-dinero"}
+
+PILL_DIR = Path(__file__).resolve().parent / "audio_pill"
+
+
+def audio_assets(slug: str):
+    """Devuelve dict con los fragmentos HTML/CSS/JS del player ya
+    personalizados para el slug dado, o None si el cap no tiene audio."""
+    if slug not in CHAPTERS_WITH_AUDIO:
+        return None
+    pill_html = (PILL_DIR / "pill.html").read_text(encoding="utf-8")
+    pill_css  = (PILL_DIR / "pill.css").read_text(encoding="utf-8")
+    pill_js   = (PILL_DIR / "pill.js").read_text(encoding="utf-8")
+    karaoke   = (PILL_DIR / "karaoke.js").read_text(encoding="utf-8")
+    for s in (pill_html, pill_js, karaoke):
+        pass
+    # Reemplazar los placeholders estáticos del esqueleto original
+    def sub(blob):
+        blob = blob.replace("audio/tres-regimenes.mp3", f"audio/{slug}.mp3")
+        blob = blob.replace("audio/tres-regimenes.alignment.json",
+                            f"audio/{slug}.alignment.json")
+        blob = blob.replace('data-storage-key="tres-regimenes"',
+                            f'data-storage-key="la-crisis:{slug}"')
+        return blob
+    return {
+        "html": sub(pill_html),
+        "css":  pill_css,
+        "js":   sub(pill_js),
+        "karaoke_js": sub(karaoke),
+    }
+
 
 # ---------- Markdown → HTML parser (acotado a lo que trae el libro) ----------
 
@@ -389,6 +421,19 @@ body {
   .leyenda-btn span { display: none; }
   .leyenda-btn { padding: 0.55rem; }
 }
+
+/* En capítulos con audio, subir el switcher de tema para no chocar con la pill */
+body.has-audio .theme-switch { bottom: calc(16px + 68px); }
+
+/* ===== Spans de karaoke (narración cap 1) ===== */
+.prose .w { cursor: pointer; transition: color 0.25s ease, background-color 0.15s ease; border-radius: 2px; }
+.prose .w.leida  { color: var(--ink-soft); opacity: 0.85; }
+.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; }
+.prose .w.activa.hl { box-shadow: inset 0 -1.5px 0 rgba(255,122,24,0.95); }
+.prose .w.leida.hl  { opacity: 1; }
+body.karaoke-off .prose .w { cursor: text; }
+body.karaoke-off .prose .w.leida,
+body.karaoke-off .prose .w.activa { color: inherit; background-color: transparent; opacity: 1; padding: 0; }
 """
 
 THEME_INIT_SCRIPT = (
@@ -497,7 +542,14 @@ def build_glossary_modal_html(current_num=None) -> str:
 """
 
 
-def page_html(title, body_html, modal_html=""):
+def page_html(title, body_html, modal_html="", audio=None):
+    extra_css = f"\n{audio['css']}" if audio else ""
+    pill_html = audio["html"] if audio else ""
+    pill_scripts = (
+        f'<script>{audio["js"]}</script>\n<script>{audio["karaoke_js"]}</script>'
+        if audio else ""
+    )
+    body_class = ' class="has-audio"' if audio else ""
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -505,12 +557,14 @@ def page_html(title, body_html, modal_html=""):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{esc(title)}</title>
-<style>{BASE_STYLE}</style>
+<style>{BASE_STYLE}{extra_css}</style>
 </head>
-<body>
+<body{body_class}>
 {body_html}
+{pill_html}
 {modal_html}
 {THEME_SWITCHER}
+{pill_scripts}
 </body>
 </html>
 """
@@ -546,7 +600,8 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info):
 </div>"""
 
     modal = build_glossary_modal_html(current_num=num)
-    return page_html(f"{full_title} — {BOOK_TITLE}", body, modal)
+    audio = audio_assets(slug)
+    return page_html(f"{full_title} — {BOOK_TITLE}", body, modal, audio=audio)
 
 
 # ---------- Index ----------
