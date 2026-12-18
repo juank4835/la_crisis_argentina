@@ -222,42 +222,280 @@ body.has-audio .theme-switch { bottom: calc(16px + 68px); }
 body.karaoke-off .prose .w { cursor: text; }
 body.karaoke-off .prose .w.leida,
 body.karaoke-off .prose .w.activa { color: inherit; background-color: transparent; opacity: 1; padding: 0; }
+
+/* AUDIO PILL v2 — flotante, colapsa/expande, con skip + toggle karaoke + memoria */
+.audio-pill { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 100; display: flex; align-items: center; background: rgba(38,38,38,0.92); border: 1px solid var(--rule); border-radius: 28px; box-shadow: 0 12px 36px -14px rgba(0,0,0,0.75), 0 2px 8px -2px rgba(0,0,0,0.25); font-family: var(--font-body); height: 48px; padding: 4px; overflow: hidden; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); transition: width 0.32s cubic-bezier(0.4,0,0.2,1), background 0.2s, box-shadow 0.2s; width: 56px; }
+.audio-pill[data-state="expanded"] { width: min(460px, calc(100vw - 2.5rem)); }
+.audio-pill:hover { box-shadow: 0 16px 40px -12px rgba(0,0,0,0.85), 0 4px 10px -2px rgba(0,0,0,0.3); }
+.ap-play { flex: 0 0 40px; height: 40px; border-radius: 50%; border: none; background: var(--verde); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, transform 0.1s; }
+.ap-play:hover { background: #d96a14; transform: scale(1.04); }
+.ap-play:active { transform: scale(0.96); }
+.ap-play:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+.ap-play svg { width: 16px; height: 16px; fill: currentColor; pointer-events: none; }
+.ap-icon-play { margin-left: 2px; }
+.ap-meta { display: flex; align-items: center; gap: 0.35rem; margin-left: 0.4rem; margin-right: 0.2rem; flex: 1; min-width: 0; opacity: 0; transform: translateX(-4px); transition: opacity 0.18s 0.08s, transform 0.28s cubic-bezier(0.4,0,0.2,1); }
+.audio-pill[data-state="expanded"] .ap-meta { opacity: 1; transform: translateX(0); }
+.audio-pill[data-state="collapsed"] .ap-meta { pointer-events: none; }
+.ap-btn { flex: 0 0 28px; height: 28px; border-radius: 50%; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, color 0.2s; }
+.ap-btn:hover { background: var(--rule); color: var(--ink); }
+.ap-btn:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-btn svg { width: 14px; height: 14px; pointer-events: none; }
+.ap-btn.active { color: var(--verde); }
+.ap-skip svg { fill: currentColor; stroke: none; }
+.ap-skip .skip-label { font: 600 7px/1 ui-monospace, monospace; fill: currentColor; }
+.ap-karaoke svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ap-karaoke .strike { display: none; }
+body.karaoke-off .ap-karaoke .strike { display: block; }
+.ap-track { flex: 1; min-width: 40px; height: 24px; position: relative; cursor: pointer; }
+.ap-rail { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: var(--rule); transform: translateY(-50%); border-radius: 1px; }
+.ap-fill { position: absolute; top: 50%; left: 0; height: 2px; width: 0; background: var(--verde); transform: translateY(-50%); border-radius: 1px; transition: width 0.1s linear; }
+.ap-thumb { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--verde); transform: translate(-50%,-50%); opacity: 0; transition: opacity 0.2s; }
+.audio-pill:hover .ap-thumb, .ap-track:focus-visible .ap-thumb, .ap-track.dragging .ap-thumb { opacity: 1; transform: translate(-50%,-50%) scale(1.3); }
+.ap-time { font-size: 0.78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; white-space: nowrap; min-width: 78px; text-align: right; } .ap-duration { color: var(--ink-soft); opacity: 0.75; } .ap-sep { color: var(--ink-soft); opacity: 0.6; padding: 0 0.05em; }
+.audio-pill.playing .ap-time { color: var(--verde); }
+.ap-rate { flex: 0 0 auto; background: transparent; border: 1px solid var(--rule); color: var(--ink-soft); border-radius: 12px; height: 24px; padding: 0 8px; font-size: 0.7rem; font-family: inherit; cursor: pointer; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.ap-rate:hover { color: var(--ink); border-color: var(--ink-soft); }
+.ap-rate:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-rate.active { color: var(--verde); border-color: var(--verde); }
+.ap-close { flex: 0 0 26px; height: 26px; border-radius: 50%; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, color 0.2s; }
+.ap-close:hover { background: var(--rule); color: var(--ink); }
+.ap-close:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-close svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.audio-pill[data-state="collapsed"]::after { content: attr(data-duration); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: var(--surface); border: 1px solid var(--rule); color: var(--ink-soft); padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.72rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.audio-pill[data-state="collapsed"]:hover::after, .audio-pill[data-state="collapsed"]:focus-within::after { opacity: 1; }
+.ap-resume-hint { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: var(--surface); border: 1px solid var(--verde); color: var(--verde); padding: 0.3rem 0.7rem; border-radius: 12px; font-size: 0.72rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.ap-resume-hint.show { opacity: 1; }
+@media (max-width: 640px) {
+  .audio-pill { right: 0.85rem; bottom: 0.85rem; }
+  .audio-pill[data-state="expanded"] { left: 0.85rem; right: 0.85rem; width: auto; }
+  .audio-pill[data-state="collapsed"]::after { display: none; }
+  .ap-karaoke { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audio-pill, .ap-fill, .ap-play, .ap-meta { transition: none; }
+}
+
+/* ===== usabilidad-v1 ===== */
+:root[data-theme="sepia"]{ --bg:#f3ead6; --surface:#e9dcc0; --ink:#2f2718; --ink-soft:#6e6048; --rule:#d6c9ab; }
+:root[data-theme="claro"]{ --bg:#fbf9f5; --surface:#eeeae3; --ink:#1a1916; --ink-soft:#5d584f; --rule:#e2ddd3; }
+:root[data-theme="sepia"] body::before,
+:root[data-theme="claro"] body::before{ opacity:.5; }
+
+.read-progress{ position:fixed; top:0; left:0; height:3px; width:100%; background:transparent; z-index:300; pointer-events:none; }
+.read-progress > i{ display:block; height:100%; width:0; background:var(--verde); transition:width .08s linear; }
+
+.ui-settings{ position:fixed; top:14px; right:14px; z-index:260; font-family:var(--font-body); }
+.ui-gear{ width:42px; height:42px; border-radius:50%; border:1px solid var(--rule); background:var(--surface); color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px -6px rgba(0,0,0,.5); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.ui-gear:hover{ color:var(--ink); }
+.ui-gear svg{ width:20px; height:20px; }
+.ui-panel{ position:absolute; top:50px; right:0; width:214px; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px; box-shadow:0 12px 32px -8px rgba(0,0,0,.55); display:none; }
+.ui-panel.open{ display:block; }
+.ui-panel h4{ font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .55rem; font-weight:400; }
+.ui-row{ display:flex; gap:6px; margin-bottom:13px; }
+.ui-row:last-child{ margin-bottom:0; }
+.ui-row button{ flex:1; padding:.5rem .2rem; border:1px solid var(--rule); background:transparent; color:var(--ink-soft); border-radius:8px; cursor:pointer; font-family:var(--font-body); font-size:.9rem; line-height:1; }
+.ui-row button.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+.chapter-meta{ font-family:var(--font-body); font-size:.82rem; color:var(--ink-soft); letter-spacing:.02em; margin-top:.6rem; }
+
+.resume-read{ position:fixed; left:16px; bottom:18px; z-index:240; background:var(--surface); color:var(--ink); border:1px solid var(--rule); border-radius:22px; padding:.55rem .95rem; font-family:var(--font-body); font-size:.86rem; cursor:pointer; box-shadow:0 6px 20px -6px rgba(0,0,0,.5); display:none; }
+.resume-read.show{ display:inline-flex; align-items:center; gap:.4rem; }
+
+.next-card{ position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(10px); z-index:250; background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:1rem 1.2rem; box-shadow:0 16px 40px -10px rgba(0,0,0,.6); font-family:var(--font-body); text-align:center; max-width:88vw; opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; }
+.next-card.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+.next-card .nc-label{ font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); }
+.next-card .nc-title{ font-size:1.05rem; color:var(--ink); margin:.3rem 0 .85rem; }
+.next-card .nc-actions{ display:flex; gap:.5rem; justify-content:center; }
+.next-card button, .next-card a{ border:1px solid var(--rule); background:transparent; color:var(--ink); border-radius:20px; padding:.45rem 1rem; font-family:var(--font-body); font-size:.9rem; cursor:pointer; text-decoration:none; }
+.next-card .nc-go{ background:var(--verde); border-color:var(--verde); color:#fff; }
+
+.skip-link{ position:absolute; left:-999px; top:0; z-index:400; background:var(--verde); color:#fff; padding:.6rem 1rem; border-radius:0 0 8px 0; font-family:var(--font-body); }
+.skip-link:focus{ left:0; }
+
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus-visible{ outline:2px solid var(--verde); outline-offset:2px; border-radius:3px; }
+.audio-pill .ap-play{ min-width:44px; min-height:44px; }
+@media (max-width:640px){ .ui-settings{ top:10px; right:10px; } .resume-read{ bottom:14px; } }
+
+/* hl-colors-v2 */
+:root{
+  --hl-color-a: rgba(255,238,0,0.95);   /* amarillo · importante */
+  --hl-color-n: rgba(255,150,40,0.95);  /* naranja  · cita/dato */
+  --hl-color-v: rgba(120,210,120,0.95); /* verde    · me convence */
+  --hl-color-c: rgba(255,128,128,0.95); /* coral    · dudo/revisar */
+}
+:root[data-theme="sepia"]{
+  --hl-color-a: rgba(212,160,0,0.9);
+  --hl-color-n: rgba(208,110,30,0.9);
+  --hl-color-v: rgba(80,150,80,0.9);
+  --hl-color-c: rgba(200,80,80,0.9);
+}
+:root[data-theme="claro"]{
+  --hl-color-a: rgba(218,160,0,0.95);
+  --hl-color-n: rgba(214,108,28,0.95);
+  --hl-color-v: rgba(64,140,64,0.95);
+  --hl-color-c: rgba(204,72,72,0.95);
+}
+.hl[data-c="a"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-a) !important; }
+.hl[data-c="n"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-n) !important; }
+.hl[data-c="v"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-v) !important; }
+.hl[data-c="c"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-c) !important; }
+.hl[data-c="a"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-a) !important; }
+.hl[data-c="n"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-n) !important; }
+.hl[data-c="v"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-v) !important; }
+.hl[data-c="c"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-c) !important; }
+
+.hl-swatch{
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: transparent; cursor: pointer; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 0 2px;
+  position: relative;
+}
+.hl-swatch::after{
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--sw-color);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+}
+.hl-swatch[data-c="a"]{ --sw-color: var(--hl-color-a); }
+.hl-swatch[data-c="n"]{ --sw-color: var(--hl-color-n); }
+.hl-swatch[data-c="v"]{ --sw-color: var(--hl-color-v); }
+.hl-swatch[data-c="c"]{ --sw-color: var(--hl-color-c); }
+.hl-swatch:hover{ border-color: var(--rule); }
+.hl-swatch.current{ border-color: var(--ink); }
+.hl-toolbar .hl-divider{ display:inline-block; width:1px; height:18px; background: var(--rule); margin: 0 4px; vertical-align: middle; }
+
+/* En móvil la barra se ancla al fondo (lejos del menú nativo del SO),
+   más grande para tocar bien con el dedo. En desktop sigue contextual. */
+@media (max-width: 640px) {
+  .hl-toolbar {
+    position: fixed !important;
+    left: 16px !important; right: 16px !important;
+    top: auto !important; bottom: 84px !important;
+    max-width: none;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 20px 44px -10px rgba(0,0,0,0.75);
+    text-align: center;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .hl-swatch{ width: 38px; height: 38px; margin: 0 4px; }
+  .hl-swatch::after{ width: 22px; height: 22px; }
+  .hl-toolbar .hl-btn{ padding: 0.62rem 1rem; font-size: 0.92rem; }
+  .hl-toolbar .hl-divider{ height: 22px; margin: 0 6px; }
+}
+
+/* pill-polish-v1 */
+:root[data-theme="sepia"] .audio-pill,
+:root[data-theme="claro"] .audio-pill {
+  background: var(--surface);
+  border-color: var(--rule);
+  box-shadow:
+    0 14px 32px -14px rgba(80, 60, 30, 0.32),
+    0 4px 10px -2px rgba(80, 60, 30, 0.12),
+    0 0 0 3px rgba(255, 122, 24, 0.06);
+}
+:root[data-theme="sepia"] .audio-pill:hover,
+:root[data-theme="claro"] .audio-pill:hover {
+  box-shadow:
+    0 18px 40px -12px rgba(80, 60, 30, 0.42),
+    0 6px 14px -2px rgba(80, 60, 30, 0.18),
+    0 0 0 4px rgba(255, 122, 24, 0.10);
+}
+:root[data-theme="sepia"] .audio-pill .ap-play,
+:root[data-theme="claro"] .audio-pill .ap-play {
+  box-shadow:
+    0 4px 12px -2px rgba(255, 122, 24, 0.55),
+    0 2px 4px -1px rgba(0, 0, 0, 0.15);
+}
+:root[data-theme="sepia"] .audio-pill .ap-play:hover,
+:root[data-theme="claro"] .audio-pill .ap-play:hover {
+  box-shadow:
+    0 6px 16px -2px rgba(255, 122, 24, 0.7),
+    0 3px 6px -1px rgba(0, 0, 0, 0.2);
+}
+/* En claro/sepia, el texto del rate y los iconos secundarios necesitan tomar
+   los colores del tema (algunos estaban hardcoded a tono oscuro). */
+:root[data-theme="sepia"] .audio-pill .ap-rate,
+:root[data-theme="claro"] .audio-pill .ap-rate { color: var(--ink-soft); border-color: var(--rule); }
+:root[data-theme="sepia"] .audio-pill .ap-rate:hover,
+:root[data-theme="claro"] .audio-pill .ap-rate:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+/* Pequeño realce permanente del play en oscuro también, para que el botón
+   principal sienta más «vivo» en cualquier tema (cambio sutil). */
+.audio-pill .ap-play {
+  box-shadow: 0 3px 10px -2px rgba(255, 122, 24, 0.35);
+}
+.audio-pill .ap-play:hover {
+  box-shadow: 0 5px 14px -2px rgba(255, 122, 24, 0.5);
+}
+
+/* ===== Citas en bloque — alineadas a la izquierda, filete fino gris ===== */
+.prose .pull-quote {
+  margin: 2.4rem 0; padding: 0.3rem 0 0.3rem 1.5rem;
+  border-left: 2px solid var(--rule);
+}
+.prose .pull-quote p {
+  font-size: 1.06rem; font-style: italic; line-height: 1.7; color: var(--ink); margin: 0 0 0.7rem;
+}
+.prose .pull-quote cite {
+  display: block; font-style: italic; font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft);
+}
+
+/* ===== Ajás (feature de edición — invisible por defecto) =====
+   Un párrafo marcado como <p class="aja"> es donde vive el "clic" conceptual
+   del capítulo. Cuando el interruptor del índice está apagado (sin atributo
+   data-ajas en el html), no hay ninguna regla aplicada: el párrafo se ve
+   exactamente igual que cualquier otro. Cuando se prende, recibe un filete
+   sutil a la izquierda y un fondo levísimo del color de acento del libro.
+   El texto no cambia de tamaño ni de posición —solo cobra contorno—. */
+[data-ajas="on"] .prose .aja {
+  border-left: 2px solid var(--verde);
+  background: rgba(255, 122, 24, 0.06);
+  padding: 0.4rem 1rem 0.4rem 1.1rem;
+  margin-left: -1.1rem;
+  margin-right: -1rem;
+  border-radius: 2px 6px 6px 2px;
+}
 </style>
 </head>
-<body>
+<body class="has-audio">
 <div class="page">
   <div class="chapter-eyebrow">La bodega de ladrillos · Capítulo 3</div>
-  <h1 class="chapter-title">La llegada de Lucifer</h1>
+  <h1 class="chapter-title"><span class="w" data-w="0">La</span> <span class="w" data-w="1">llegada</span> <span class="w" data-w="2">de</span> <span class="w" data-w="3">Lucifer</span></h1>
   <div class="ornament">• • •</div>
   <div class="prose">
-<p class="lead">Todo empieza en la alcaldía. El alcalde del barrio quiere gastar más de lo que cobra. Pero subir impuestos le cuesta votos, y pedirles ladrillos prestados a los vecinos le sale caro. Entonces se encierra con Lucifer y hacen un trato:</p>
-<p>—Yo le firmo una ley para que todo el barrio esté obligado a usar sus billetes —dice el alcalde—. Y usted, el día que yo necesite, me imprime.</p>
-<p>—Trato hecho —dice Lucifer.</p>
-<p>Al otro día, Lucifer sale a la calle con el papel firmado por el alcalde y dice tres cosas:</p>
+<p class="lead"><span class="w" data-w="4">Todo</span> <span class="w" data-w="5">empieza</span> <span class="w" data-w="6">en</span> <span class="w" data-w="7">la</span> <span class="w" data-w="8">alcaldía</span>. <span class="w" data-w="9">El</span> <span class="w" data-w="10">alcalde</span> <span class="w" data-w="11">del</span> <span class="w" data-w="12">barrio</span> <span class="w" data-w="13">quiere</span> <span class="w" data-w="14">gastar</span> <span class="w" data-w="15">más</span> <span class="w" data-w="16">de</span> <span class="w" data-w="17">lo</span> <span class="w" data-w="18">que</span> <span class="w" data-w="19">cobra</span>. <span class="w" data-w="20">Pero</span> <span class="w" data-w="21">subir</span> <span class="w" data-w="22">impuestos</span> <span class="w" data-w="23">le</span> <span class="w" data-w="24">cuesta</span> <span class="w" data-w="25">votos</span>, <span class="w" data-w="26">y</span> <span class="w" data-w="27">pedirles</span> <span class="w" data-w="28">ladrillos</span> <span class="w" data-w="29">prestados</span> <span class="w" data-w="30">a</span> <span class="w" data-w="31">los</span> <span class="w" data-w="32">vecinos</span> <span class="w" data-w="33">le</span> <span class="w" data-w="34">sale</span> <span class="w" data-w="35">caro</span>. <span class="w" data-w="36">Entonces</span> <span class="w" data-w="37">se</span> <span class="w" data-w="38">encierra</span> <span class="w" data-w="39">con</span> <span class="w" data-w="40">Lucifer</span> <span class="w" data-w="41">y</span> <span class="w" data-w="42">hacen</span> <span class="w" data-w="43">un</span> <span class="w" data-w="44">trato</span>:</p>
+<p>—<span class="w" data-w="45">Yo</span> <span class="w" data-w="46">le</span> <span class="w" data-w="47">firmo</span> <span class="w" data-w="48">una</span> <span class="w" data-w="49">ley</span> <span class="w" data-w="50">para</span> <span class="w" data-w="51">que</span> <span class="w" data-w="52">todo</span> <span class="w" data-w="53">el</span> <span class="w" data-w="54">barrio</span> <span class="w" data-w="55">esté</span> <span class="w" data-w="56">obligado</span> <span class="w" data-w="57">a</span> <span class="w" data-w="58">usar</span> <span class="w" data-w="59">sus</span> <span class="w" data-w="60">billetes</span> —<span class="w" data-w="61">dice</span> <span class="w" data-w="62">el</span> <span class="w" data-w="63">alcalde</span>—. <span class="w" data-w="64">Y</span> <span class="w" data-w="65">usted</span>, <span class="w" data-w="66">el</span> <span class="w" data-w="67">día</span> <span class="w" data-w="68">que</span> <span class="w" data-w="69">yo</span> <span class="w" data-w="70">necesite</span>, <span class="w" data-w="71">me</span> <span class="w" data-w="72">imprime</span>.</p>
+<p>—<span class="w" data-w="73">Trato</span> <span class="w" data-w="74">hecho</span> —<span class="w" data-w="75">dice</span> <span class="w" data-w="76">Lucifer</span>.</p>
+<p><span class="w" data-w="77">Al</span> <span class="w" data-w="78">otro</span> <span class="w" data-w="79">día</span>, <span class="w" data-w="80">Lucifer</span> <span class="w" data-w="81">sale</span> <span class="w" data-w="82">a</span> <span class="w" data-w="83">la</span> <span class="w" data-w="84">calle</span> <span class="w" data-w="85">con</span> <span class="w" data-w="86">el</span> <span class="w" data-w="87">papel</span> <span class="w" data-w="88">firmado</span> <span class="w" data-w="89">por</span> <span class="w" data-w="90">el</span> <span class="w" data-w="91">alcalde</span> <span class="w" data-w="92">y</span> <span class="w" data-w="93">dice</span> <span class="w" data-w="94">tres</span> <span class="w" data-w="95">cosas</span>:</p>
 <ul>
-<li>"Desde hoy, el único billete que vale en el barrio es el billete Lucifer. Se acabaron el billete Fortunato y el billete Aurelio. Y todo el mundo está obligado a recibir el mío."</li>
-<li>"El precio de esperar ya no lo deciden los vecinos. Lo decido yo: 6 %."</li>
-<li>"Y ustedes, don Fortunato y don Aurelio, tranquilos. Presten lo que quieran. Si un día la gente viene toda junta por sus ladrillos, yo imprimo billetes y los rescato. Eso sí, recuerden: solo pueden prestar mis billetes, porque el billete Fortunato y el billete Aurelio ahora son ilegales. ¡Muajajajá!"</li>
+<li>"<span class="w" data-w="96">Desde</span> <span class="w" data-w="97">hoy</span>, <span class="w" data-w="98">el</span> <span class="w" data-w="99">único</span> <span class="w" data-w="100">billete</span> <span class="w" data-w="101">que</span> <span class="w" data-w="102">vale</span> <span class="w" data-w="103">en</span> <span class="w" data-w="104">el</span> <span class="w" data-w="105">barrio</span> <span class="w" data-w="106">es</span> <span class="w" data-w="107">el</span> <span class="w" data-w="108">billete</span> <span class="w" data-w="109">Lucifer</span>. <span class="w" data-w="110">Se</span> <span class="w" data-w="111">acabaron</span> <span class="w" data-w="112">el</span> <span class="w" data-w="113">billete</span> <span class="w" data-w="114">Fortunato</span> <span class="w" data-w="115">y</span> <span class="w" data-w="116">el</span> <span class="w" data-w="117">billete</span> <span class="w" data-w="118">Aurelio</span>. <span class="w" data-w="119">Y</span> <span class="w" data-w="120">todo</span> <span class="w" data-w="121">el</span> <span class="w" data-w="122">mundo</span> <span class="w" data-w="123">está</span> <span class="w" data-w="124">obligado</span> <span class="w" data-w="125">a</span> <span class="w" data-w="126">recibir</span> <span class="w" data-w="127">el</span> <span class="w" data-w="128">mío</span>."</li>
+<li>"<span class="w" data-w="129">El</span> <span class="w" data-w="130">precio</span> <span class="w" data-w="131">de</span> <span class="w" data-w="132">esperar</span> <span class="w" data-w="133">ya</span> <span class="w" data-w="134">no</span> <span class="w" data-w="135">lo</span> <span class="w" data-w="136">deciden</span> <span class="w" data-w="137">los</span> <span class="w" data-w="138">vecinos</span>. <span class="w" data-w="139">Lo</span> <span class="w" data-w="140">decido</span> <span class="w" data-w="141">yo</span>: <span class="w" data-w="142">6</span> %."</li>
+<li>"<span class="w" data-w="143">Y</span> <span class="w" data-w="144">ustedes</span>, <span class="w" data-w="145">don</span> <span class="w" data-w="146">Fortunato</span> <span class="w" data-w="147">y</span> <span class="w" data-w="148">don</span> <span class="w" data-w="149">Aurelio</span>, <span class="w" data-w="150">tranquilos</span>. <span class="w" data-w="151">Presten</span> <span class="w" data-w="152">lo</span> <span class="w" data-w="153">que</span> <span class="w" data-w="154">quieran</span>. <span class="w" data-w="155">Si</span> <span class="w" data-w="156">un</span> <span class="w" data-w="157">día</span> <span class="w" data-w="158">la</span> <span class="w" data-w="159">gente</span> <span class="w" data-w="160">viene</span> <span class="w" data-w="161">toda</span> <span class="w" data-w="162">junta</span> <span class="w" data-w="163">por</span> <span class="w" data-w="164">sus</span> <span class="w" data-w="165">ladrillos</span>, <span class="w" data-w="166">yo</span> <span class="w" data-w="167">imprimo</span> <span class="w" data-w="168">billetes</span> <span class="w" data-w="169">y</span> <span class="w" data-w="170">los</span> <span class="w" data-w="171">rescato</span>. <span class="w" data-w="172">Eso</span> <span class="w" data-w="173">sí</span>, <span class="w" data-w="174">recuerden</span>: <span class="w" data-w="175">solo</span> <span class="w" data-w="176">pueden</span> <span class="w" data-w="177">prestar</span> <span class="w" data-w="178">mis</span> <span class="w" data-w="179">billetes</span>, <span class="w" data-w="180">porque</span> <span class="w" data-w="181">el</span> <span class="w" data-w="182">billete</span> <span class="w" data-w="183">Fortunato</span> <span class="w" data-w="184">y</span> <span class="w" data-w="185">el</span> <span class="w" data-w="186">billete</span> <span class="w" data-w="187">Aurelio</span> <span class="w" data-w="188">ahora</span> <span class="w" data-w="189">son</span> <span class="w" data-w="190">ilegales</span>. ¡<span class="w" data-w="191">Muajajajá</span>!"</li>
 </ul>
-<p>Con eso, don Fortunato ya puede hacer trampa sin que se note. Don Aurelio ya no puede ir a cobrarle ladrillos a don Fortunato, porque los dos manejan el mismo billete Lucifer.</p>
-<p>¿Y cómo hace Lucifer para que el precio de esperar sea 6 %? No le basta con decirlo. Lo impone con la máquina. Como puede crear de la nada todos los billetes Lucifer que quiera, les dice a don Fortunato y a don Aurelio: "Yo les presto todos los billetes Lucifer que necesiten, al 5 %". Ellos los prestan a los constructores al 6 % y se ganan su punto, porque no les queda otra.</p>
-<p>¿Y por qué nadie cobra el 10 % de antes? Porque si don Fortunato cobra 10 %, don Aurelio va donde Lucifer, saca billetes Lucifer al 5 %, presta al 6 % y le quita todos los clientes. Y a Lucifer nunca se le acaban los billetes Lucifer: los hace de la nada. Así, el precio de esperar ya no sale de la paciencia de los vecinos. Sale de la máquina de Lucifer.</p>
-<p>Ahí cambia todo. Lucifer imprime 400 mil billetes Lucifer que no tienen ningún ladrillo detrás y se los presta a don Fortunato al 5 % para que él los preste al 6 %. Y don Fortunato, ya sin miedo, también presta los 100 mil ladrillos de Luisa, que ella le pagó para que se los cuidara. Eso es robarle, aunque ella no se entere.</p>
-<p>Fíjese en lo que pasó. En la bodega sigue habiendo un millón de ladrillos, ni uno más. Pero en la calle andan recibos prestados como si hubiera 1,4 millones.</p>
-<p>Ahora, ¿qué ven los constructores? Prestar está al 6 %. Esa es la señal de que el barrio está lleno de ladrillos guardados y la gente quiere esperar. Al 6 % a todos les sirve. Jensen, que al 10 % se quedaba por fuera, arranca su fábrica de chips. Y Elon, Sam y Dario, viendo ladrillos tan baratos, agrandan sus obras. Entre todos arrancan obras que necesitan 1,4 millones de ladrillos.</p>
-<p>Pero es mentira. <strong>Nadie</strong> ahorró más. Al contrario: con el 6 %, a Carlos y a Francisco ya no les sirve prestar, porque ellos prestaban desde el 7 % y el 9 %. Ahorran menos y gastan más.</p>
-<p>Todos salen a comprar ladrillos al mismo tiempo, y los ladrillos se ponen caros. Las obras van bien al comienzo. Todo el barrio siente que hay dinero, empleo y movimiento. Ese es el "auge".</p>
-<p>Pero solo existe un millón. A mitad de camino se acaban. Quedan obras sin techo por todo el barrio: las <strong>malas inversiones</strong>. La fábrica de Jensen es la más clara: con la tasa natural nunca se habría arrancado.</p>
-<p>Y el día que Luisa va por sus 100 mil ladrillos, no están. Se corre la voz, todo el mundo corre a la bodega a cambiar sus recibos, y no alcanza para todos. Ese es el día que se descubre que no había ladrillos: <strong>la recesión</strong>.</p>
-<p>Lucifer tiene dos salidas:</p>
+<p><span class="w" data-w="192">Con</span> <span class="w" data-w="193">eso</span>, <span class="w" data-w="194">don</span> <span class="w" data-w="195">Fortunato</span> <span class="w" data-w="196">ya</span> <span class="w" data-w="197">puede</span> <span class="w" data-w="198">hacer</span> <span class="w" data-w="199">trampa</span> <span class="w" data-w="200">sin</span> <span class="w" data-w="201">que</span> <span class="w" data-w="202">se</span> <span class="w" data-w="203">note</span>. <span class="w" data-w="204">Don</span> <span class="w" data-w="205">Aurelio</span> <span class="w" data-w="206">ya</span> <span class="w" data-w="207">no</span> <span class="w" data-w="208">puede</span> <span class="w" data-w="209">ir</span> <span class="w" data-w="210">a</span> <span class="w" data-w="211">cobrarle</span> <span class="w" data-w="212">ladrillos</span> <span class="w" data-w="213">a</span> <span class="w" data-w="214">don</span> <span class="w" data-w="215">Fortunato</span>, <span class="w" data-w="216">porque</span> <span class="w" data-w="217">los</span> <span class="w" data-w="218">dos</span> <span class="w" data-w="219">manejan</span> <span class="w" data-w="220">el</span> <span class="w" data-w="221">mismo</span> <span class="w" data-w="222">billete</span> <span class="w" data-w="223">Lucifer</span>.</p>
+<p>¿<span class="w" data-w="224">Y</span> <span class="w" data-w="225">cómo</span> <span class="w" data-w="226">hace</span> <span class="w" data-w="227">Lucifer</span> <span class="w" data-w="228">para</span> <span class="w" data-w="229">que</span> <span class="w" data-w="230">el</span> <span class="w" data-w="231">precio</span> <span class="w" data-w="232">de</span> <span class="w" data-w="233">esperar</span> <span class="w" data-w="234">sea</span> <span class="w" data-w="235">6</span> %? <span class="w" data-w="236">No</span> <span class="w" data-w="237">le</span> <span class="w" data-w="238">basta</span> <span class="w" data-w="239">con</span> <span class="w" data-w="240">decirlo</span>. <span class="w" data-w="241">Lo</span> <span class="w" data-w="242">impone</span> <span class="w" data-w="243">con</span> <span class="w" data-w="244">la</span> <span class="w" data-w="245">máquina</span>. <span class="w" data-w="246">Como</span> <span class="w" data-w="247">puede</span> <span class="w" data-w="248">crear</span> <span class="w" data-w="249">de</span> <span class="w" data-w="250">la</span> <span class="w" data-w="251">nada</span> <span class="w" data-w="252">todos</span> <span class="w" data-w="253">los</span> <span class="w" data-w="254">billetes</span> <span class="w" data-w="255">Lucifer</span> <span class="w" data-w="256">que</span> <span class="w" data-w="257">quiera</span>, <span class="w" data-w="258">les</span> <span class="w" data-w="259">dice</span> <span class="w" data-w="260">a</span> <span class="w" data-w="261">don</span> <span class="w" data-w="262">Fortunato</span> <span class="w" data-w="263">y</span> <span class="w" data-w="264">a</span> <span class="w" data-w="265">don</span> <span class="w" data-w="266">Aurelio</span>: "<span class="w" data-w="267">Yo</span> <span class="w" data-w="268">les</span> <span class="w" data-w="269">presto</span> <span class="w" data-w="270">todos</span> <span class="w" data-w="271">los</span> <span class="w" data-w="272">billetes</span> <span class="w" data-w="273">Lucifer</span> <span class="w" data-w="274">que</span> <span class="w" data-w="275">necesiten</span>, <span class="w" data-w="276">al</span> <span class="w" data-w="277">5</span> %". <span class="w" data-w="278">Ellos</span> <span class="w" data-w="279">los</span> <span class="w" data-w="280">prestan</span> <span class="w" data-w="281">a</span> <span class="w" data-w="282">los</span> <span class="w" data-w="283">constructores</span> <span class="w" data-w="284">al</span> <span class="w" data-w="285">6</span> % <span class="w" data-w="286">y</span> <span class="w" data-w="287">se</span> <span class="w" data-w="288">ganan</span> <span class="w" data-w="289">su</span> <span class="w" data-w="290">punto</span>, <span class="w" data-w="291">porque</span> <span class="w" data-w="292">no</span> <span class="w" data-w="293">les</span> <span class="w" data-w="294">queda</span> <span class="w" data-w="295">otra</span>.</p>
+<p>¿<span class="w" data-w="296">Y</span> <span class="w" data-w="297">por</span> <span class="w" data-w="298">qué</span> <span class="w" data-w="299">nadie</span> <span class="w" data-w="300">cobra</span> <span class="w" data-w="301">el</span> <span class="w" data-w="302">10</span> % <span class="w" data-w="303">de</span> <span class="w" data-w="304">antes</span>? <span class="w" data-w="305">Porque</span> <span class="w" data-w="306">si</span> <span class="w" data-w="307">don</span> <span class="w" data-w="308">Fortunato</span> <span class="w" data-w="309">cobra</span> <span class="w" data-w="310">10</span> %, <span class="w" data-w="311">don</span> <span class="w" data-w="312">Aurelio</span> <span class="w" data-w="313">va</span> <span class="w" data-w="314">donde</span> <span class="w" data-w="315">Lucifer</span>, <span class="w" data-w="316">saca</span> <span class="w" data-w="317">billetes</span> <span class="w" data-w="318">Lucifer</span> <span class="w" data-w="319">al</span> <span class="w" data-w="320">5</span> %, <span class="w" data-w="321">presta</span> <span class="w" data-w="322">al</span> <span class="w" data-w="323">6</span> % <span class="w" data-w="324">y</span> <span class="w" data-w="325">le</span> <span class="w" data-w="326">quita</span> <span class="w" data-w="327">todos</span> <span class="w" data-w="328">los</span> <span class="w" data-w="329">clientes</span>. <span class="w" data-w="330">Y</span> <span class="w" data-w="331">a</span> <span class="w" data-w="332">Lucifer</span> <span class="w" data-w="333">nunca</span> <span class="w" data-w="334">se</span> <span class="w" data-w="335">le</span> <span class="w" data-w="336">acaban</span> <span class="w" data-w="337">los</span> <span class="w" data-w="338">billetes</span> <span class="w" data-w="339">Lucifer</span>: <span class="w" data-w="340">los</span> <span class="w" data-w="341">hace</span> <span class="w" data-w="342">de</span> <span class="w" data-w="343">la</span> <span class="w" data-w="344">nada</span>. <span class="w" data-w="345">Así</span>, <span class="w" data-w="346">el</span> <span class="w" data-w="347">precio</span> <span class="w" data-w="348">de</span> <span class="w" data-w="349">esperar</span> <span class="w" data-w="350">ya</span> <span class="w" data-w="351">no</span> <span class="w" data-w="352">sale</span> <span class="w" data-w="353">de</span> <span class="w" data-w="354">la</span> <span class="w" data-w="355">paciencia</span> <span class="w" data-w="356">de</span> <span class="w" data-w="357">los</span> <span class="w" data-w="358">vecinos</span>. <span class="w" data-w="359">Sale</span> <span class="w" data-w="360">de</span> <span class="w" data-w="361">la</span> <span class="w" data-w="362">máquina</span> <span class="w" data-w="363">de</span> <span class="w" data-w="364">Lucifer</span>.</p>
+<p><span class="w" data-w="365">Ahí</span> <span class="w" data-w="366">cambia</span> <span class="w" data-w="367">todo</span>. <span class="w" data-w="368">Lucifer</span> <span class="w" data-w="369">imprime</span> <span class="w" data-w="370">400</span> <span class="w" data-w="371">mil</span> <span class="w" data-w="372">billetes</span> <span class="w" data-w="373">Lucifer</span> <span class="w" data-w="374">que</span> <span class="w" data-w="375">no</span> <span class="w" data-w="376">tienen</span> <span class="w" data-w="377">ningún</span> <span class="w" data-w="378">ladrillo</span> <span class="w" data-w="379">detrás</span> <span class="w" data-w="380">y</span> <span class="w" data-w="381">se</span> <span class="w" data-w="382">los</span> <span class="w" data-w="383">presta</span> <span class="w" data-w="384">a</span> <span class="w" data-w="385">don</span> <span class="w" data-w="386">Fortunato</span> <span class="w" data-w="387">al</span> <span class="w" data-w="388">5</span> % <span class="w" data-w="389">para</span> <span class="w" data-w="390">que</span> <span class="w" data-w="391">él</span> <span class="w" data-w="392">los</span> <span class="w" data-w="393">preste</span> <span class="w" data-w="394">al</span> <span class="w" data-w="395">6</span> %. <span class="w" data-w="396">Y</span> <span class="w" data-w="397">don</span> <span class="w" data-w="398">Fortunato</span>, <span class="w" data-w="399">ya</span> <span class="w" data-w="400">sin</span> <span class="w" data-w="401">miedo</span>, <span class="w" data-w="402">también</span> <span class="w" data-w="403">presta</span> <span class="w" data-w="404">los</span> <span class="w" data-w="405">100</span> <span class="w" data-w="406">mil</span> <span class="w" data-w="407">ladrillos</span> <span class="w" data-w="408">de</span> <span class="w" data-w="409">Luisa</span>, <span class="w" data-w="410">que</span> <span class="w" data-w="411">ella</span> <span class="w" data-w="412">le</span> <span class="w" data-w="413">pagó</span> <span class="w" data-w="414">para</span> <span class="w" data-w="415">que</span> <span class="w" data-w="416">se</span> <span class="w" data-w="417">los</span> <span class="w" data-w="418">cuidara</span>. <span class="w" data-w="419">Eso</span> <span class="w" data-w="420">es</span> <span class="w" data-w="421">robarle</span>, <span class="w" data-w="422">aunque</span> <span class="w" data-w="423">ella</span> <span class="w" data-w="424">no</span> <span class="w" data-w="425">se</span> <span class="w" data-w="426">entere</span>.</p>
+<p><span class="w" data-w="427">Fíjese</span> <span class="w" data-w="428">en</span> <span class="w" data-w="429">lo</span> <span class="w" data-w="430">que</span> <span class="w" data-w="431">pasó</span>. <span class="w" data-w="432">En</span> <span class="w" data-w="433">la</span> <span class="w" data-w="434">bodega</span> <span class="w" data-w="435">sigue</span> <span class="w" data-w="436">habiendo</span> <span class="w" data-w="437">un</span> <span class="w" data-w="438">millón</span> <span class="w" data-w="439">de</span> <span class="w" data-w="440">ladrillos</span>, <span class="w" data-w="441">ni</span> <span class="w" data-w="442">uno</span> <span class="w" data-w="443">más</span>. <span class="w" data-w="444">Pero</span> <span class="w" data-w="445">en</span> <span class="w" data-w="446">la</span> <span class="w" data-w="447">calle</span> <span class="w" data-w="448">andan</span> <span class="w" data-w="449">recibos</span> <span class="w" data-w="450">prestados</span> <span class="w" data-w="451">como</span> <span class="w" data-w="452">si</span> <span class="w" data-w="453">hubiera</span> <span class="w" data-w="454">1</span>,<span class="w" data-w="455">4</span> <span class="w" data-w="456">millones</span>.</p>
+<p><span class="w" data-w="457">Ahora</span>, ¿<span class="w" data-w="458">qué</span> <span class="w" data-w="459">ven</span> <span class="w" data-w="460">los</span> <span class="w" data-w="461">constructores</span>? <span class="w" data-w="462">Prestar</span> <span class="w" data-w="463">está</span> <span class="w" data-w="464">al</span> <span class="w" data-w="465">6</span> %. <span class="w" data-w="466">Esa</span> <span class="w" data-w="467">es</span> <span class="w" data-w="468">la</span> <span class="w" data-w="469">señal</span> <span class="w" data-w="470">de</span> <span class="w" data-w="471">que</span> <span class="w" data-w="472">el</span> <span class="w" data-w="473">barrio</span> <span class="w" data-w="474">está</span> <span class="w" data-w="475">lleno</span> <span class="w" data-w="476">de</span> <span class="w" data-w="477">ladrillos</span> <span class="w" data-w="478">guardados</span> <span class="w" data-w="479">y</span> <span class="w" data-w="480">la</span> <span class="w" data-w="481">gente</span> <span class="w" data-w="482">quiere</span> <span class="w" data-w="483">esperar</span>. <span class="w" data-w="484">Al</span> <span class="w" data-w="485">6</span> % <span class="w" data-w="486">a</span> <span class="w" data-w="487">todos</span> <span class="w" data-w="488">les</span> <span class="w" data-w="489">sirve</span>. <span class="w" data-w="490">Jensen</span>, <span class="w" data-w="491">que</span> <span class="w" data-w="492">al</span> <span class="w" data-w="493">10</span> % <span class="w" data-w="494">se</span> <span class="w" data-w="495">quedaba</span> <span class="w" data-w="496">por</span> <span class="w" data-w="497">fuera</span>, <span class="w" data-w="498">arranca</span> <span class="w" data-w="499">su</span> <span class="w" data-w="500">fábrica</span> <span class="w" data-w="501">de</span> <span class="w" data-w="502">chips</span>. <span class="w" data-w="503">Y</span> <span class="w" data-w="504">Elon</span>, <span class="w" data-w="505">Sam</span> <span class="w" data-w="506">y</span> <span class="w" data-w="507">Dario</span>, <span class="w" data-w="508">viendo</span> <span class="w" data-w="509">ladrillos</span> <span class="w" data-w="510">tan</span> <span class="w" data-w="511">baratos</span>, <span class="w" data-w="512">agrandan</span> <span class="w" data-w="513">sus</span> <span class="w" data-w="514">obras</span>. <span class="w" data-w="515">Entre</span> <span class="w" data-w="516">todos</span> <span class="w" data-w="517">arrancan</span> <span class="w" data-w="518">obras</span> <span class="w" data-w="519">que</span> <span class="w" data-w="520">necesitan</span> <span class="w" data-w="521">1</span>,<span class="w" data-w="522">4</span> <span class="w" data-w="523">millones</span> <span class="w" data-w="524">de</span> <span class="w" data-w="525">ladrillos</span>.</p>
+<p><span class="w" data-w="526">Pero</span> <span class="w" data-w="527">es</span> <span class="w" data-w="528">mentira</span>. <strong><span class="w" data-w="529">Nadie</span></strong> <span class="w" data-w="530">ahorró</span> <span class="w" data-w="531">más</span>. <span class="w" data-w="532">Al</span> <span class="w" data-w="533">contrario</span>: <span class="w" data-w="534">con</span> <span class="w" data-w="535">el</span> <span class="w" data-w="536">6</span> %, <span class="w" data-w="537">a</span> <span class="w" data-w="538">Carlos</span> <span class="w" data-w="539">y</span> <span class="w" data-w="540">a</span> <span class="w" data-w="541">Francisco</span> <span class="w" data-w="542">ya</span> <span class="w" data-w="543">no</span> <span class="w" data-w="544">les</span> <span class="w" data-w="545">sirve</span> <span class="w" data-w="546">prestar</span>, <span class="w" data-w="547">porque</span> <span class="w" data-w="548">ellos</span> <span class="w" data-w="549">prestaban</span> <span class="w" data-w="550">desde</span> <span class="w" data-w="551">el</span> <span class="w" data-w="552">7</span> % <span class="w" data-w="553">y</span> <span class="w" data-w="554">el</span> <span class="w" data-w="555">9</span> %. <span class="w" data-w="556">Ahorran</span> <span class="w" data-w="557">menos</span> <span class="w" data-w="558">y</span> <span class="w" data-w="559">gastan</span> <span class="w" data-w="560">más</span>.</p>
+<p><span class="w" data-w="561">Todos</span> <span class="w" data-w="562">salen</span> <span class="w" data-w="563">a</span> <span class="w" data-w="564">comprar</span> <span class="w" data-w="565">ladrillos</span> <span class="w" data-w="566">al</span> <span class="w" data-w="567">mismo</span> <span class="w" data-w="568">tiempo</span>, <span class="w" data-w="569">y</span> <span class="w" data-w="570">los</span> <span class="w" data-w="571">ladrillos</span> <span class="w" data-w="572">se</span> <span class="w" data-w="573">ponen</span> <span class="w" data-w="574">caros</span>. <span class="w" data-w="575">Las</span> <span class="w" data-w="576">obras</span> <span class="w" data-w="577">van</span> <span class="w" data-w="578">bien</span> <span class="w" data-w="579">al</span> <span class="w" data-w="580">comienzo</span>. <span class="w" data-w="581">Todo</span> <span class="w" data-w="582">el</span> <span class="w" data-w="583">barrio</span> <span class="w" data-w="584">siente</span> <span class="w" data-w="585">que</span> <span class="w" data-w="586">hay</span> <span class="w" data-w="587">dinero</span>, <span class="w" data-w="588">empleo</span> <span class="w" data-w="589">y</span> <span class="w" data-w="590">movimiento</span>. <span class="w" data-w="591">Ese</span> <span class="w" data-w="592">es</span> <span class="w" data-w="593">el</span> "<span class="w" data-w="594">auge</span>".</p>
+<p><span class="w" data-w="595">Pero</span> <span class="w" data-w="596">solo</span> <span class="w" data-w="597">existe</span> <span class="w" data-w="598">un</span> <span class="w" data-w="599">millón</span>. <span class="w" data-w="600">A</span> <span class="w" data-w="601">mitad</span> <span class="w" data-w="602">de</span> <span class="w" data-w="603">camino</span> <span class="w" data-w="604">se</span> <span class="w" data-w="605">acaban</span>. <span class="w" data-w="606">Quedan</span> <span class="w" data-w="607">obras</span> <span class="w" data-w="608">sin</span> <span class="w" data-w="609">techo</span> <span class="w" data-w="610">por</span> <span class="w" data-w="611">todo</span> <span class="w" data-w="612">el</span> <span class="w" data-w="613">barrio</span>: <span class="w" data-w="614">las</span> <strong><span class="w" data-w="615">malas</span> <span class="w" data-w="616">inversiones</span></strong>. <span class="w" data-w="617">La</span> <span class="w" data-w="618">fábrica</span> <span class="w" data-w="619">de</span> <span class="w" data-w="620">Jensen</span> <span class="w" data-w="621">es</span> <span class="w" data-w="622">la</span> <span class="w" data-w="623">más</span> <span class="w" data-w="624">clara</span>: <span class="w" data-w="625">con</span> <span class="w" data-w="626">la</span> <span class="w" data-w="627">tasa</span> <span class="w" data-w="628">natural</span> <span class="w" data-w="629">nunca</span> <span class="w" data-w="630">se</span> <span class="w" data-w="631">habría</span> <span class="w" data-w="632">arrancado</span>.</p>
+<p><span class="w" data-w="633">Y</span> <span class="w" data-w="634">el</span> <span class="w" data-w="635">día</span> <span class="w" data-w="636">que</span> <span class="w" data-w="637">Luisa</span> <span class="w" data-w="638">va</span> <span class="w" data-w="639">por</span> <span class="w" data-w="640">sus</span> <span class="w" data-w="641">100</span> <span class="w" data-w="642">mil</span> <span class="w" data-w="643">ladrillos</span>, <span class="w" data-w="644">no</span> <span class="w" data-w="645">están</span>. <span class="w" data-w="646">Se</span> <span class="w" data-w="647">corre</span> <span class="w" data-w="648">la</span> <span class="w" data-w="649">voz</span>, <span class="w" data-w="650">todo</span> <span class="w" data-w="651">el</span> <span class="w" data-w="652">mundo</span> <span class="w" data-w="653">corre</span> <span class="w" data-w="654">a</span> <span class="w" data-w="655">la</span> <span class="w" data-w="656">bodega</span> <span class="w" data-w="657">a</span> <span class="w" data-w="658">cambiar</span> <span class="w" data-w="659">sus</span> <span class="w" data-w="660">recibos</span>, <span class="w" data-w="661">y</span> <span class="w" data-w="662">no</span> <span class="w" data-w="663">alcanza</span> <span class="w" data-w="664">para</span> <span class="w" data-w="665">todos</span>. <span class="w" data-w="666">Ese</span> <span class="w" data-w="667">es</span> <span class="w" data-w="668">el</span> <span class="w" data-w="669">día</span> <span class="w" data-w="670">que</span> <span class="w" data-w="671">se</span> <span class="w" data-w="672">descubre</span> <span class="w" data-w="673">que</span> <span class="w" data-w="674">no</span> <span class="w" data-w="675">había</span> <span class="w" data-w="676">ladrillos</span>: <strong><span class="w" data-w="677">la</span> <span class="w" data-w="678">recesión</span></strong>.</p>
+<p><span class="w" data-w="679">Lucifer</span> <span class="w" data-w="680">tiene</span> <span class="w" data-w="681">dos</span> <span class="w" data-w="682">salidas</span>:</p>
 <ul>
-<li><strong>Imprimir más recibos.</strong> Rescata a don Fortunato, pero los precios se disparan y el hueco se hace más grande.</li>
-<li><strong>Parar.</strong> Las obras se frenan, los obreros quedan sin trabajo y las obras se quedan a medio hacer.</li>
+<li><strong><span class="w" data-w="683">Imprimir</span> <span class="w" data-w="684">más</span> <span class="w" data-w="685">recibos</span>.</strong> <span class="w" data-w="686">Rescata</span> <span class="w" data-w="687">a</span> <span class="w" data-w="688">don</span> <span class="w" data-w="689">Fortunato</span>, <span class="w" data-w="690">pero</span> <span class="w" data-w="691">los</span> <span class="w" data-w="692">precios</span> <span class="w" data-w="693">se</span> <span class="w" data-w="694">disparan</span> <span class="w" data-w="695">y</span> <span class="w" data-w="696">el</span> <span class="w" data-w="697">hueco</span> <span class="w" data-w="698">se</span> <span class="w" data-w="699">hace</span> <span class="w" data-w="700">más</span> <span class="w" data-w="701">grande</span>.</li>
+<li><strong><span class="w" data-w="702">Parar</span>.</strong> <span class="w" data-w="703">Las</span> <span class="w" data-w="704">obras</span> <span class="w" data-w="705">se</span> <span class="w" data-w="706">frenan</span>, <span class="w" data-w="707">los</span> <span class="w" data-w="708">obreros</span> <span class="w" data-w="709">quedan</span> <span class="w" data-w="710">sin</span> <span class="w" data-w="711">trabajo</span> <span class="w" data-w="712">y</span> <span class="w" data-w="713">las</span> <span class="w" data-w="714">obras</span> <span class="w" data-w="715">se</span> <span class="w" data-w="716">quedan</span> <span class="w" data-w="717">a</span> <span class="w" data-w="718">medio</span> <span class="w" data-w="719">hacer</span>.</li>
 </ul>
-<p>La recesión no la causó el que paró. La causó el recibo falso. La recesión es el momento en que el barrio se entera de la verdad y empieza a corregir.</p>
-<p>¿Y quién paga? Luisa, que pagó por seguridad y perdió sus ladrillos. Hernando, Carlos y Francisco, que reciben recibos que ya compran menos. Y el obrero que se quedó sin trabajo. Lucifer no pierde nada.</p>
-<p>Fíjese en la diferencia. Don Fortunato, solo, podía ser honesto: así fue en el capítulo 2. Y si algún día prestaba lo ajeno, don Aurelio lo pillaba y quebraba. Con Lucifer detrás, ya no quiebra: lo rescatan. El mal no es la bodega. El mal es el que fabrica recibos de la nada y obliga a todos a usarlos.</p>
-<p>Detrás de cada crisis está lo mismo: alguien prestó ladrillos que no existían.</p>
+<p><span class="w" data-w="720">La</span> <span class="w" data-w="721">recesión</span> <span class="w" data-w="722">no</span> <span class="w" data-w="723">la</span> <span class="w" data-w="724">causó</span> <span class="w" data-w="725">el</span> <span class="w" data-w="726">que</span> <span class="w" data-w="727">paró</span>. <span class="w" data-w="728">La</span> <span class="w" data-w="729">causó</span> <span class="w" data-w="730">el</span> <span class="w" data-w="731">recibo</span> <span class="w" data-w="732">falso</span>. <span class="w" data-w="733">La</span> <span class="w" data-w="734">recesión</span> <span class="w" data-w="735">es</span> <span class="w" data-w="736">el</span> <span class="w" data-w="737">momento</span> <span class="w" data-w="738">en</span> <span class="w" data-w="739">que</span> <span class="w" data-w="740">el</span> <span class="w" data-w="741">barrio</span> <span class="w" data-w="742">se</span> <span class="w" data-w="743">entera</span> <span class="w" data-w="744">de</span> <span class="w" data-w="745">la</span> <span class="w" data-w="746">verdad</span> <span class="w" data-w="747">y</span> <span class="w" data-w="748">empieza</span> <span class="w" data-w="749">a</span> <span class="w" data-w="750">corregir</span>.</p>
+<p>¿<span class="w" data-w="751">Y</span> <span class="w" data-w="752">quién</span> <span class="w" data-w="753">paga</span>? <span class="w" data-w="754">Luisa</span>, <span class="w" data-w="755">que</span> <span class="w" data-w="756">pagó</span> <span class="w" data-w="757">por</span> <span class="w" data-w="758">seguridad</span> <span class="w" data-w="759">y</span> <span class="w" data-w="760">perdió</span> <span class="w" data-w="761">sus</span> <span class="w" data-w="762">ladrillos</span>. <span class="w" data-w="763">Hernando</span>, <span class="w" data-w="764">Carlos</span> <span class="w" data-w="765">y</span> <span class="w" data-w="766">Francisco</span>, <span class="w" data-w="767">que</span> <span class="w" data-w="768">reciben</span> <span class="w" data-w="769">recibos</span> <span class="w" data-w="770">que</span> <span class="w" data-w="771">ya</span> <span class="w" data-w="772">compran</span> <span class="w" data-w="773">menos</span>. <span class="w" data-w="774">Y</span> <span class="w" data-w="775">el</span> <span class="w" data-w="776">obrero</span> <span class="w" data-w="777">que</span> <span class="w" data-w="778">se</span> <span class="w" data-w="779">quedó</span> <span class="w" data-w="780">sin</span> <span class="w" data-w="781">trabajo</span>. <span class="w" data-w="782">Lucifer</span> <span class="w" data-w="783">no</span> <span class="w" data-w="784">pierde</span> <span class="w" data-w="785">nada</span>.</p>
+<p><span class="w" data-w="786">Fíjese</span> <span class="w" data-w="787">en</span> <span class="w" data-w="788">la</span> <span class="w" data-w="789">diferencia</span>. <span class="w" data-w="790">Don</span> <span class="w" data-w="791">Fortunato</span>, <span class="w" data-w="792">solo</span>, <span class="w" data-w="793">podía</span> <span class="w" data-w="794">ser</span> <span class="w" data-w="795">honesto</span>: <span class="w" data-w="796">así</span> <span class="w" data-w="797">fue</span> <span class="w" data-w="798">en</span> <span class="w" data-w="799">el</span> <span class="w" data-w="800">capítulo</span> <span class="w" data-w="801">2</span>. <span class="w" data-w="802">Y</span> <span class="w" data-w="803">si</span> <span class="w" data-w="804">algún</span> <span class="w" data-w="805">día</span> <span class="w" data-w="806">prestaba</span> <span class="w" data-w="807">lo</span> <span class="w" data-w="808">ajeno</span>, <span class="w" data-w="809">don</span> <span class="w" data-w="810">Aurelio</span> <span class="w" data-w="811">lo</span> <span class="w" data-w="812">pillaba</span> <span class="w" data-w="813">y</span> <span class="w" data-w="814">quebraba</span>. <span class="w" data-w="815">Con</span> <span class="w" data-w="816">Lucifer</span> <span class="w" data-w="817">detrás</span>, <span class="w" data-w="818">ya</span> <span class="w" data-w="819">no</span> <span class="w" data-w="820">quiebra</span>: <span class="w" data-w="821">lo</span> <span class="w" data-w="822">rescatan</span>. <span class="w" data-w="823">El</span> <span class="w" data-w="824">mal</span> <span class="w" data-w="825">no</span> <span class="w" data-w="826">es</span> <span class="w" data-w="827">la</span> <span class="w" data-w="828">bodega</span>. <span class="w" data-w="829">El</span> <span class="w" data-w="830">mal</span> <span class="w" data-w="831">es</span> <span class="w" data-w="832">el</span> <span class="w" data-w="833">que</span> <span class="w" data-w="834">fabrica</span> <span class="w" data-w="835">recibos</span> <span class="w" data-w="836">de</span> <span class="w" data-w="837">la</span> <span class="w" data-w="838">nada</span> <span class="w" data-w="839">y</span> <span class="w" data-w="840">obliga</span> <span class="w" data-w="841">a</span> <span class="w" data-w="842">todos</span> <span class="w" data-w="843">a</span> <span class="w" data-w="844">usarlos</span>.</p>
+<p><span class="w" data-w="845">Detrás</span> <span class="w" data-w="846">de</span> <span class="w" data-w="847">cada</span> <span class="w" data-w="848">crisis</span> <span class="w" data-w="849">está</span> <span class="w" data-w="850">lo</span> <span class="w" data-w="851">mismo</span>: <span class="w" data-w="852">alguien</span> <span class="w" data-w="853">prestó</span> <span class="w" data-w="854">ladrillos</span> <span class="w" data-w="855">que</span> <span class="w" data-w="856">no</span> <span class="w" data-w="857">existían</span>.</p>
   </div>
   <nav class="nav-foot">
     <a class="prev" href="billetes-honestos.html">← Los billetes honestos</a>
@@ -265,7 +503,45 @@ body.karaoke-off .prose .w.activa { color: inherit; background-color: transparen
     <a class="next" href="alcalde-kirchner.html">Lucifer le presta al alcalde Kirchner →</a>
   </nav>
 </div>
-
+<aside class="audio-pill" data-state="collapsed" data-duration="29:20" data-storage-key="la-crisis:llegada-de-lucifer" aria-label="Reproductor de audio del capítulo">
+  <audio class="ap-audio" preload="metadata" src="audio/llegada-de-lucifer.mp3"></audio>
+  <button class="ap-play" type="button" aria-label="Reproducir capítulo">
+    <svg class="ap-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    <svg class="ap-icon-pause" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+  </button>
+  <div class="ap-resume-hint" aria-hidden="true"></div>
+  <div class="ap-meta">
+    <button class="ap-btn ap-skip ap-skip-back" type="button" aria-label="Retroceder 15 segundos" title="Retroceder 15 s (J)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 6V3L6 7l5 4V8c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H3c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/>
+        <text class="skip-label" x="11" y="17" text-anchor="middle">15</text>
+      </svg>
+    </button>
+    <button class="ap-btn ap-skip ap-skip-fwd" type="button" aria-label="Avanzar 15 segundos" title="Avanzar 15 s (L)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M13 6V3l5 4-5 4V8c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z"/>
+        <text class="skip-label" x="13" y="17" text-anchor="middle">15</text>
+      </svg>
+    </button>
+    <div class="ap-track" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="ap-rail"></div>
+      <div class="ap-fill"></div>
+      <div class="ap-thumb"></div>
+    </div>
+    <div class="ap-time"><span class="ap-current">0:00</span><span class="ap-sep"> / </span><span class="ap-duration">--:--</span></div>
+    <button class="ap-btn ap-karaoke" type="button" aria-label="Resaltado palabra por palabra (toggle)" title="Karaoke (K)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 18 L8 7 L12 18 M5.5 14 L10.5 14"/>
+        <path d="M19 18 V11.5 a3 3 0 0 0 -6 0 a3 3 0 0 0 3 3 a3 3 0 0 0 3 -3"/>
+        <line class="strike" x1="3" y1="20" x2="21" y2="4"/>
+      </svg>
+    </button>
+    <button class="ap-rate" type="button" aria-label="Velocidad de reproducción" title="Velocidad">1×</button>
+    <button class="ap-close" type="button" aria-label="Minimizar reproductor" title="Minimizar (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+    </button>
+  </div>
+</aside>
 
 <button class="leyenda-btn" type="button" aria-label="Leyenda del libro" aria-controls="leyenda-modal">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -372,6 +648,293 @@ body.karaoke-off .prose .w.activa { color: inherit; background-color: transparen
 })();
 </script>
 
-
+<script>
+/* AUDIO PILL controller v2 */
+(function(){
+  var pill = document.querySelector('.audio-pill');
+  if (!pill) return;
+  var a = pill.querySelector('.ap-audio');
+  var b = pill.querySelector('.ap-play');
+  var pi = pill.querySelector('.ap-icon-play');
+  var ps = pill.querySelector('.ap-icon-pause');
+  var tr = pill.querySelector('.ap-track');
+  var fi = pill.querySelector('.ap-fill');
+  var th = pill.querySelector('.ap-thumb');
+  var cu = pill.querySelector('.ap-current');
+  var du = pill.querySelector('.ap-duration');
+  var rateBtn = pill.querySelector('.ap-rate');
+  var closeBtn = pill.querySelector('.ap-close');
+  var skipBackBtn = pill.querySelector('.ap-skip-back');
+  var skipFwdBtn  = pill.querySelector('.ap-skip-fwd');
+  var karaokeBtn  = pill.querySelector('.ap-karaoke');
+  var hint        = pill.querySelector('.ap-resume-hint');
+  var STORAGE_KEY = pill.getAttribute('data-storage-key') || 'default';
+  var POS_KEY = 'audio-pill:pos:' + STORAGE_KEY;
+  var KARAOKE_KEY = 'audio-pill:karaoke';
+  var RATES = [1, 1.25, 1.5, 0.8];
+  var rateIdx = 0, lastSaveAt = 0;
+  function fmt(t){ if(!isFinite(t)) return '0:00'; var m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+(s<10?'0':'')+s; }
+  function expand(){ pill.setAttribute('data-state','expanded'); }
+  function collapse(){ pill.setAttribute('data-state','collapsed'); }
+  function setPlayIcon(playing){
+    if (playing) { pi.style.display='none'; ps.style.display=''; b.setAttribute('aria-label','Pausar'); }
+    else         { pi.style.display=''; ps.style.display='none'; b.setAttribute('aria-label','Reproducir'); }
+  }
+  function safePlay(){
+    var p = a.play();
+    if (p && typeof p.catch === 'function') p.catch(function(){});
+  }
+  function savePos(){
+    if (!a.duration || !isFinite(a.duration)) return;
+    var t = a.currentTime;
+    if (t > a.duration - 8) { try { localStorage.removeItem(POS_KEY); } catch(e){} return; }
+    if (t < 3) return;
+    try { localStorage.setItem(POS_KEY, String(Math.floor(t))); } catch(e){}
+  }
+  function loadPos(){
+    try { var v = localStorage.getItem(POS_KEY); var t = parseFloat(v); return isFinite(t) && t > 0 ? t : 0; }
+    catch(e){ return 0; }
+  }
+  function showResumeHint(s){
+    if (!hint) return;
+    hint.textContent = '↻ ' + fmt(s);
+    hint.classList.add('show');
+    setTimeout(function(){ hint.classList.remove('show'); }, 2200);
+  }
+  // Los tiempos mostrados (elapsed y total) se escalan por playbackRate:
+  // a 1.5× un cap de 29:32 aparece como 19:41 y el elapsed avanza en
+  // segundos de escucha real; así cuadran con el reloj del oyente.
+  function updateTimes(){
+    var r = a.playbackRate || 1;
+    if (isFinite(a.duration)) {
+      pill.setAttribute('data-duration', fmt(a.duration / r));
+      if (du) du.textContent = fmt(a.duration / r);
+    }
+    cu.textContent = fmt(a.currentTime / r);
+  }
+  a.addEventListener('loadedmetadata', function(){
+    updateTimes();
+    var saved = loadPos();
+    if (saved > 0 && saved < a.duration - 8) {
+      a.currentTime = saved;
+      showResumeHint(saved);
+    }
+  });
+  a.addEventListener('timeupdate', function(){
+    var pct = a.duration ? (a.currentTime/a.duration)*100 : 0;
+    fi.style.width = pct+'%'; th.style.left = pct+'%';
+    cu.textContent = fmt(a.currentTime / (a.playbackRate || 1));
+    tr.setAttribute('aria-valuenow', Math.round(pct));
+    if (!a.paused) {
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+      if (now - lastSaveAt > 3000) { savePos(); lastSaveAt = now; }
+    }
+  });
+  a.addEventListener('ratechange', updateTimes);
+  a.addEventListener('pause', function(){ savePos(); });
+  window.addEventListener('beforeunload', savePos);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) savePos(); });
+  a.addEventListener('play',  function(){ pill.classList.add('playing'); setPlayIcon(true); expand(); });
+  a.addEventListener('pause', function(){ pill.classList.remove('playing'); setPlayIcon(false); });
+  a.addEventListener('ended', function(){ pill.classList.remove('playing'); setPlayIcon(false); try { localStorage.removeItem(POS_KEY); } catch(e){} });
+  b.addEventListener('click', function(e){ e.stopPropagation(); if (a.paused) safePlay(); else a.pause(); });
+  closeBtn.addEventListener('click', function(e){ e.stopPropagation(); a.pause(); collapse(); });
+  rateBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    rateIdx = (rateIdx+1) % RATES.length;
+    var r = RATES[rateIdx];
+    a.playbackRate = r;
+    rateBtn.textContent = (r % 1 === 0 ? r.toFixed(0) : r) + '×';
+    rateBtn.classList.toggle('active', r !== 1);
+    rateBtn.setAttribute('aria-label', 'Velocidad: ' + rateBtn.textContent + '. Tocar para cambiar.');
+  });
+  function skip(secs){ if (!a.duration) return; a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + secs)); }
+  if (skipBackBtn) skipBackBtn.addEventListener('click', function(e){ e.stopPropagation(); skip(-15); });
+  if (skipFwdBtn)  skipFwdBtn.addEventListener('click',  function(e){ e.stopPropagation(); skip(+15); });
+  function applyKaraokePref(){
+    var off = false;
+    try { off = localStorage.getItem(KARAOKE_KEY) === 'off'; } catch(e){}
+    document.body.classList.toggle('karaoke-off', off);
+    if (karaokeBtn) {
+      karaokeBtn.classList.toggle('active', !off);
+      karaokeBtn.setAttribute('aria-pressed', String(!off));
+      karaokeBtn.setAttribute('aria-label', off ? 'Activar resaltado palabra por palabra' : 'Desactivar resaltado palabra por palabra');
+    }
+  }
+  applyKaraokePref();
+  if (karaokeBtn) karaokeBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var current = document.body.classList.contains('karaoke-off');
+    try { localStorage.setItem(KARAOKE_KEY, current ? 'on' : 'off'); } catch(e){}
+    applyKaraokePref();
+  });
+  (function(){
+    var dragging = false, wasPlaying = false;
+    function seekAt(clientX){
+      if (!a.duration) return;
+      var r = tr.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      a.currentTime = pct * a.duration;
+    }
+    function onDown(e){
+      if (!a.duration) return;
+      dragging = true;
+      wasPlaying = !a.paused;
+      if (wasPlaying) a.pause();
+      tr.classList.add('dragging');
+      var x = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+      seekAt(x);
+      e.preventDefault();
+    }
+    function onMove(e){
+      if (!dragging) return;
+      var x = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+      seekAt(x);
+      e.preventDefault();
+    }
+    function onUp(){
+      if (!dragging) return;
+      dragging = false;
+      tr.classList.remove('dragging');
+      if (wasPlaying) { var p = a.play(); if (p && typeof p.catch === 'function') p.catch(function(){}); }
+    }
+    tr.addEventListener('mousedown', onDown);
+    tr.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+    window.addEventListener('touchcancel', onUp);
+  })();
+  tr.addEventListener('keydown', function(e){
+    if (!a.duration) return;
+    if      (e.key==='ArrowRight'){ a.currentTime = Math.min(a.duration, a.currentTime+5); e.preventDefault(); }
+    else if (e.key==='ArrowLeft') { a.currentTime = Math.max(0, a.currentTime-5);          e.preventDefault(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.target && e.target.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === ' ' && !(/^(BUTTON|A)$/.test(e.target.tagName))) {
+      if (!pill.contains(document.activeElement)) return;
+      e.preventDefault();
+      if (a.paused) safePlay(); else a.pause();
+    } else if (k === 'j') { skip(-15); e.preventDefault(); }
+      else if (k === 'l') { skip(+15); e.preventDefault(); }
+      else if (k === 'k' && karaokeBtn) { karaokeBtn.click(); e.preventDefault(); }
+      else if (e.key === 'Escape' && pill.getAttribute('data-state') === 'expanded') { a.pause(); collapse(); }
+  });
+})();
+</script>
+<script>
+/* Karaoke v2: carga alignment y resalta palabra + puntuación. Respeta body.karaoke-off. */
+(function(){
+  var ALIGN_URL = 'audio/llegada-de-lucifer.alignment.json';
+  var audio = document.querySelector('.ap-audio');
+  if (!audio) return;
+  var words = null, wordEls = [], glueEls = [], lastIdx = -1, lastScrollAt = 0;
+  document.querySelectorAll('.w').forEach(function(el){
+    var i = parseInt(el.getAttribute('data-w'), 10);
+    if (!isNaN(i)) wordEls[i] = el;
+  });
+  try {
+    var allW = document.querySelectorAll('.w');
+    var rootEls = [];
+    allW.forEach(function(w){
+      var p = w.parentNode;
+      while (p && p !== document.body && !/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE)$/.test(p.tagName)) p = p.parentNode;
+      if (p && rootEls.indexOf(p) < 0) rootEls.push(p);
+    });
+    rootEls.forEach(function(root){
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null);
+      var seq = [], n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeType === 3) { if (n.textContent) seq.push(n); }
+        else if (n.nodeType === 1 && n.classList && n.classList.contains('w')) seq.push(n);
+      }
+      var currentIdx = -1;
+      seq.forEach(function(node){
+        if (node.nodeType === 1) {
+          var i = parseInt(node.getAttribute('data-w'), 10);
+          if (!isNaN(i)) currentIdx = i;
+        } else if (node.nodeType === 3 && currentIdx >= 0 && node.parentNode) {
+          var g = document.createElement('span');
+          g.className = 'g';
+          g.textContent = node.textContent;
+          node.parentNode.replaceChild(g, node);
+          if (!glueEls[currentIdx]) glueEls[currentIdx] = [];
+          glueEls[currentIdx].push(g);
+        }
+      });
+    });
+  } catch (err) { /* el karaoke base sigue funcionando sin glue */ }
+  fetch(ALIGN_URL)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if (!data || !data.words) return;
+      words = data.words;
+      audio.addEventListener('timeupdate', tick);
+      audio.addEventListener('seeked', function(){ resetState(); tick(); });
+    })
+    .catch(function(){});
+  function findIdx(t){
+    if (!words || !words.length) return -1;
+    var lo = 0, hi = words.length - 1, ans = -1;
+    while (lo <= hi) { var mid = (lo + hi) >> 1; if (words[mid].s <= t) { ans = mid; lo = mid + 1; } else { hi = mid - 1; } }
+    return ans;
+  }
+  function setGlue(i, add){
+    var arr = glueEls[i]; if (!arr) return;
+    for (var k = 0; k < arr.length; k++) arr[k].classList[add ? 'add' : 'remove']('leida');
+  }
+  function resetState(){
+    for (var k = 0; k < wordEls.length; k++) {
+      if (wordEls[k]) wordEls[k].classList.remove('activa','leida');
+      setGlue(k, false);
+    }
+    lastIdx = -1;
+  }
+  function tick(){
+    if (!words) return;
+    var idx = findIdx(audio.currentTime);
+    if (idx === lastIdx) return;
+    if (idx < lastIdx) {
+      for (var i = idx + 1; i <= lastIdx; i++) {
+        if (wordEls[i]) wordEls[i].classList.remove('leida','activa');
+        setGlue(i, false);
+      }
+    } else {
+      for (var j = Math.max(0, lastIdx); j < idx; j++) {
+        if (wordEls[j]) { wordEls[j].classList.remove('activa'); wordEls[j].classList.add('leida'); }
+        setGlue(j, true);
+      }
+    }
+    if (idx >= 0 && wordEls[idx]) {
+      wordEls[idx].classList.remove('leida');
+      wordEls[idx].classList.add('activa');
+      var rect = wordEls[idx].getBoundingClientRect();
+      var vh = window.innerHeight;
+      if (rect.top < vh*0.22 || rect.bottom > vh*0.72) {
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+        if (now - lastScrollAt > 600) {
+          wordEls[idx].scrollIntoView({behavior:'smooth', block:'center'});
+          lastScrollAt = now;
+        }
+      }
+    }
+    lastIdx = idx;
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var wEl = (t && t.closest) ? t.closest('.w') : null;
+    if (!wEl) return;
+    var i = parseInt(wEl.getAttribute('data-w'), 10);
+    if (isNaN(i) || !words || !words[i]) return;
+    audio.currentTime = words[i].s;
+    if (audio.paused) { var p = audio.play(); if (p && typeof p.catch === 'function') p.catch(function(){}); }
+  });
+})();
+</script>
 </body>
 </html>
