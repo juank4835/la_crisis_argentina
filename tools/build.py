@@ -32,6 +32,14 @@ CHAPTERS = [
 # en vez de Crisis argentina.md. El resto usa la fuente original.
 NARRATED_CAPS = {1}
 
+# Override del h1 de la página (y del texto que lee la narración) para caps
+# donde el narrador anuncia explícitamente el número de capítulo. El título
+# "corto" sigue usándose en el índice y en la nav; el h1 es el que sintetiza
+# ElevenLabs.
+NARRATED_H1 = {
+    "barrio-sin-dinero": "Capítulo 1: el barrio de los ladrillos",
+}
+
 # Prólogo: página especial antes del cap 1, texto siempre narrado.
 PROLOGO_SLUG = "prologo"
 PROLOGO_TITLE = "Prólogo"
@@ -600,6 +608,12 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info,
         full_title = f"Capítulo {num}: {short_title}"
         eyebrow_text = eyebrow or f"La bodega de ladrillos · Capítulo {num}"
 
+    # H1 narrado: el título que lee ElevenLabs y que aparece como <h1>. Puede
+    # ser más largo que short_title (p. ej. "Capítulo 1: el barrio de los
+    # ladrillos") para que la voz anuncie el número. Si no hay override, se
+    # usa short_title.
+    h1_title = NARRATED_H1.get(slug, short_title)
+
     prev_html = (
         f'<a class="prev" href="{prev_info[0]}">← {esc(prev_info[1])}</a>'
         if prev_info else '<span class="prev"></span>'
@@ -611,7 +625,7 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info,
 
     body = f"""<div class="page">
   <div class="chapter-eyebrow">{esc(eyebrow_text)}</div>
-  <h1 class="chapter-title">{esc(short_title)}</h1>
+  <h1 class="chapter-title">{esc(h1_title)}</h1>
   <div class="ornament">• • •</div>
   <div class="prose">
 {prose}

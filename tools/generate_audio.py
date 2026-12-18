@@ -14,9 +14,19 @@ Si la entrada es HTML, se extrae el texto narrable con extract_text.py
 (mismo extractor que el resto del pipeline). Si es .txt, se usa tal cual.
 
 Variables de entorno:
-  ELEVENLABS_API_KEY   (requerida)
-  ELEVENLABS_VOICE_ID  (requerida)
-  ELEVENLABS_MODEL     (opcional, default eleven_multilingual_v2)
+  ELEVENLABS_API_KEY        (requerida)
+  ELEVENLABS_VOICE_ID       (requerida)
+  ELEVENLABS_MODEL          (opcional, default eleven_multilingual_v2)
+  ELEVENLABS_STABILITY      (opcional, default 0.65; baja para más variación)
+  ELEVENLABS_SIMILARITY     (opcional, default 0.75)
+  ELEVENLABS_STYLE          (opcional, default 0.20; alta para más dramático)
+  ELEVENLABS_SPEAKER_BOOST  (opcional, default true)
+  ELEVENLABS_PARA_PAUSE     (opcional, default 0; segundos de silencio real que
+                             se insertan entre párrafos — activa el modo
+                             «párrafo por párrafo»: una llamada TTS por párrafo
+                             con contexto prev/next y silencio concatenado por
+                             ffmpeg. Útil para tono de cuento / leyenda cuando
+                             el modelo no respeta bien los \\n\\n.)
 """
 import base64
 import json
@@ -62,15 +72,27 @@ def split_text(text, limit=MAX_CHARS):
     return chunks
 
 
+def _env_float(name, default):
+    v = os.environ.get(name)
+    return float(v) if v is not None and v != "" else default
+
+
+def _env_bool(name, default):
+    v = os.environ.get(name)
+    if v is None or v == "":
+        return default
+    return v.strip().lower() not in ("0", "false", "no", "off")
+
+
 def tts(text, voice_id, api_key, model, prev_text="", next_text=""):
     body = {
         "text": text,
         "model_id": model,
         "voice_settings": {
-            "stability": 0.65,
-            "similarity_boost": 0.75,
-            "style": 0.20,
-            "use_speaker_boost": True,
+            "stability": _env_float("ELEVENLABS_STABILITY", 0.65),
+            "similarity_boost": _env_float("ELEVENLABS_SIMILARITY", 0.75),
+            "style": _env_float("ELEVENLABS_STYLE", 0.20),
+            "use_speaker_boost": _env_bool("ELEVENLABS_SPEAKER_BOOST", True),
         },
     }
     if prev_text:
@@ -123,14 +145,19 @@ def ffprobe_duration(path):
 
 
 def ffmpeg_normalize(src, dst):
+    """Decodifica a WAV mono 44.1 kHz. Usamos WAV (PCM sin encoder delay) en
+    todos los intermedios: si pusiéramos MP3, cada chunk arrastra ~25 ms de
+    priming de libmp3lame, y al concatenar N chunks el karaoke se adelantaría
+    N×25 ms respecto al audio real."""
     subprocess.run(
         ["ffmpeg", "-y", "-i", str(src),
-         "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", "-ac", "1", str(dst)],
+         "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "1", str(dst)],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
 
 
 def ffmpeg_concat(parts, dst):
+    """Concatena WAVs (precisos por PCM) y re-codifica una sola vez a MP3."""
     listfile = dst.parent / "concat.txt"
     abs_parts = [Path(p).resolve() for p in parts]
     listfile.write_text("\n".join(f"file '{p}'" for p in abs_parts) + "\n")
@@ -143,6 +170,55 @@ def ffmpeg_concat(parts, dst):
     finally:
         if listfile.exists():
             listfile.unlink()
+
+
+def ffmpeg_silence(duration, dst):
+    """WAV mono de `duration` segundos de silencio, mismo sample rate/canales
+    que los chunks normalizados para que la concatenación sea PCM-clean."""
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "lavfi",
+         "-i", "anullsrc=channel_layout=mono:sample_rate=44100",
+         "-t", f"{duration:.3f}",
+         "-c:a", "pcm_s16le", str(dst)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+
+
+def ffmpeg_trim_wav(src, dst, start, end):
+    """Copia [start, end] segundos del WAV src al WAV dst (PCM, re-sample)."""
+    subprocess.run(
+        ["ffmpeg", "-y",
+         "-ss", f"{start:.3f}", "-to", f"{end:.3f}",
+         "-i", str(src),
+         "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "1", str(dst)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+
+
+def split_paragraphs(text):
+    """Devuelve lista de párrafos (separados por líneas en blanco)."""
+    return [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+
+
+def split_hyphen(txt, s, e):
+    """Parte un token en «-» (trade-off) o en «,» cuando separa dígitos (1,3):
+    inject_word_spans usa \\w+ y rompe estos tokens en el HTML, así que acá
+    los partimos también en el alignment, repartiendo el tiempo proporcional
+    al número de caracteres de cada parte."""
+    sep_re = re.compile(r'[-,]')
+    if not sep_re.search(txt):
+        return [(txt, s, e)]
+    parts = [p for p in sep_re.split(txt) if p]
+    if len(parts) < 2 or not all(re.search(r'\w', p) for p in parts):
+        return [(txt, s, e)]
+    total = sum(len(p) for p in parts)
+    out, cur = [], s
+    for p in parts:
+        frac = len(p) / total
+        nxt = cur + (e - s) * frac
+        out.append((p, cur, nxt))
+        cur = nxt
+    return out
 
 
 def main():
@@ -168,19 +244,40 @@ def main():
     else:
         text = in_path.read_text(encoding="utf-8").strip()
 
-    chunks = split_text(text)
-    print(f"Texto: {len(text)} chars, {len(chunks)} chunk(s):")
-    for i, c in enumerate(chunks, 1):
-        print(f"  chunk {i}: {len(c)} chars")
+    para_pause = _env_float("ELEVENLABS_PARA_PAUSE", 0.0)
+    para_mode = para_pause > 0.0
+
+    if para_mode:
+        chunks = split_paragraphs(text)
+        print(f"Modo párrafo (pausa {para_pause:.2f}s). Texto: {len(text)} chars, "
+              f"{len(chunks)} párrafo(s).")
+    else:
+        chunks = split_text(text)
+        print(f"Texto: {len(text)} chars, {len(chunks)} chunk(s):")
+        for i, c in enumerate(chunks, 1):
+            print(f"  chunk {i}: {len(c)} chars")
 
     work = out_mp3.parent / ".gen_work"
     work.mkdir(parents=True, exist_ok=True)
     pieces, all_words, cum_offset = [], [], 0.0
 
+    # Silencio reutilizable para separar párrafos (solo se genera una vez)
+    silence_path = None
+    if para_mode:
+        silence_path = work / "silence.wav"
+        ffmpeg_silence(para_pause, silence_path)
+
     for i, ck in enumerate(chunks):
-        prev_text = chunks[i - 1] if i > 0 else ""
-        next_text = chunks[i + 1] if i + 1 < len(chunks) else ""
-        print(f"\n[{i+1}/{len(chunks)}] sintetizando {len(ck)} chars...")
+        # En modo párrafo, prev/next usan hasta ~3 párrafos de contexto para
+        # que la prosodia no se corte brusca entre párrafos aislados.
+        if para_mode:
+            prev_text = " ".join(chunks[max(0, i - 3):i])
+            next_text = " ".join(chunks[i + 1:i + 4])
+        else:
+            prev_text = chunks[i - 1] if i > 0 else ""
+            next_text = chunks[i + 1] if i + 1 < len(chunks) else ""
+        label = "párrafo" if para_mode else "chunk"
+        print(f"\n[{i+1}/{len(chunks)}] sintetizando {label} de {len(ck)} chars...")
         resp = tts(ck, voice_id, api_key, model, prev_text=prev_text, next_text=next_text)
         audio = base64.b64decode(resp["audio_base64"])
         align = resp["alignment"]
@@ -189,38 +286,34 @@ def main():
             align["character_start_times_seconds"],
             align["character_end_times_seconds"],
         )
-        raw = work / f"chunk_{i:02d}.raw.mp3"
-        nrm = work / f"chunk_{i:02d}.mp3"
+        raw = work / f"chunk_{i:03d}.raw.mp3"
+        nrm = work / f"chunk_{i:03d}.wav"
         raw.write_bytes(audio)
         ffmpeg_normalize(raw, nrm)
         dur = ffprobe_duration(nrm)
+
+        # En modo párrafo, trimar silencio sobrante en los bordes:
+        # ElevenLabs suele añadir 0.3-2 s de silencio al inicio/fin de cada
+        # párrafo generado por separado. Sumado a la pausa controlada entre
+        # párrafos, da la sensación de pausas demasiado largas.
+        # Dejamos un pequeño margen (head_margin / tail_margin) para que la
+        # voz no entre cortada.
+        trim_shift = 0.0
+        if para_mode and words:
+            words_with_content = [w for w in words if re.search(r'\w', w["text"])]
+            if words_with_content:
+                HEAD_MARGIN = 0.08
+                TAIL_MARGIN = 0.05
+                trim_start = max(0.0, words_with_content[0]["start"] - HEAD_MARGIN)
+                trim_end = min(dur, words_with_content[-1]["end"] + TAIL_MARGIN)
+                if trim_start > 0.02 or (dur - trim_end) > 0.02:
+                    trimmed = work / f"chunk_{i:03d}.trim.wav"
+                    ffmpeg_trim_wav(nrm, trimmed, trim_start, trim_end)
+                    nrm.unlink()
+                    nrm = trimmed
+                    dur = ffprobe_duration(nrm)
+                    trim_shift = trim_start
         pieces.append(nrm)
-        # Dos filtros para que spans HTML y alignment cuadren 1:1:
-        #  1) Descartar tokens que son solo puntuación (— · «%» etc.):
-        #     ElevenLabs los devuelve como palabras del alignment, pero
-        #     inject_word_spans (que envuelve con \w+) no los detecta en
-        #     el HTML y se desalinea el karaoke.
-        #  2) Partir tokens con guión interior («Hans-Hermann», «trade-off»):
-        #     ElevenLabs los devuelve como un solo token, pero \w+ en el
-        #     HTML los parte en dos spans. Repartimos el tiempo proporcional-
-        #     mente al número de caracteres de cada parte.
-        def split_hyphen(txt, s, e):
-            # Partimos en «-» (trade-off) y en «,» cuando separa dígitos (1,3).
-            # inject_word_spans usa \w+ y rompe estos tokens en el HTML.
-            sep_re = re.compile(r'[-,]')
-            if not sep_re.search(txt):
-                return [(txt, s, e)]
-            parts = [p for p in sep_re.split(txt) if p]
-            if len(parts) < 2 or not all(re.search(r'\w', p) for p in parts):
-                return [(txt, s, e)]
-            total = sum(len(p) for p in parts)
-            out, cur = [], s
-            for p in parts:
-                frac = len(p) / total
-                nxt = cur + (e - s) * frac
-                out.append((p, cur, nxt))
-                cur = nxt
-            return out
 
         for w in words:
             if not re.search(r'\w', w["text"]):
@@ -229,11 +322,16 @@ def main():
                 all_words.append({
                     "i": len(all_words),
                     "t": txt,
-                    "s": round(s + cum_offset, 3),
-                    "e": round(e + cum_offset, 3),
+                    "s": round((s - trim_shift) + cum_offset, 3),
+                    "e": round((e - trim_shift) + cum_offset, 3),
                 })
         cum_offset += dur
         print(f"  {dur:.2f}s, palabras: {len(words)}, total: {cum_offset:.2f}s / {len(all_words)} palabras")
+
+        # Silencio entre párrafos (no después del último)
+        if para_mode and i < len(chunks) - 1:
+            pieces.append(silence_path)
+            cum_offset += para_pause
 
     ffmpeg_concat(pieces, out_mp3)
     final_dur = ffprobe_duration(out_mp3)
@@ -250,8 +348,8 @@ def main():
     for p in pieces:
         try: p.unlink()
         except: pass
-    for raw in work.glob("*.raw.mp3"):
-        try: raw.unlink()
+    for stray in work.glob("*"):
+        try: stray.unlink()
         except: pass
     try: work.rmdir()
     except: pass
