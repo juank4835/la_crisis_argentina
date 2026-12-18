@@ -121,6 +121,89 @@ body {
   .chapter-title { font-size: 1.8rem; }
   .prose p.lead::first-letter { font-size: 2.5rem; }
 }
+
+/* ===== Botón flotante «Leyenda» + modal ===== */
+.leyenda-btn {
+  position: fixed; left: 16px; bottom: 16px; z-index: 200;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+  background: var(--surface); color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 22px;
+  font-family: var(--font-body); font-size: 0.82rem;
+  cursor: pointer; box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
+  transition: color 0.15s, border-color 0.15s;
+}
+.leyenda-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+.leyenda-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* El atributo [hidden] debe ganarle a los display: flex/block de abajo */
+.leyenda-overlay[hidden], .leyenda-modal[hidden] { display: none !important; }
+
+.leyenda-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(2px);
+}
+.leyenda-modal {
+  position: fixed; z-index: 310;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: calc(100% - 2rem); max-width: 560px;
+  max-height: 80vh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 14px;
+  box-shadow: 0 20px 60px -10px rgba(0,0,0,0.5);
+  font-family: var(--font-body);
+}
+.leyenda-modal header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.leyenda-modal h2 {
+  font-size: 1.05rem; font-weight: 400; letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.leyenda-close {
+  background: transparent; border: none; color: var(--ink-soft);
+  font-size: 1.6rem; line-height: 1; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: color 0.15s, background 0.15s;
+}
+.leyenda-close:hover { color: var(--ink); background: var(--surface); }
+.leyenda-body {
+  padding: 0.3rem 1.4rem 1.4rem;
+  overflow-y: auto;
+}
+.g-section { margin-top: 1.4rem; }
+.g-section h3 {
+  display: flex; align-items: center; gap: 0.7rem;
+  font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft); font-weight: 400;
+  padding-bottom: 0.4rem; margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+.g-section.current h3 { color: var(--verde); border-bottom-color: var(--verde); }
+.g-section .g-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.4rem; height: 1.4rem;
+  border: 1px solid currentColor; border-radius: 50%;
+  font-size: 0.7rem; letter-spacing: 0;
+}
+.g-section dl { margin: 0; padding: 0; }
+.g-row {
+  display: grid; grid-template-columns: 11rem 1fr; gap: 0.8rem;
+  padding: 0.35rem 0; font-size: 0.92rem; line-height: 1.5;
+}
+.g-row dt { font-weight: 600; color: var(--ink); }
+.g-row dd { color: var(--ink); margin: 0; }
+
+@media (max-width: 560px) {
+  .g-row { grid-template-columns: 1fr; gap: 0.1rem; }
+  .g-row dd { color: var(--ink-soft); }
+  .leyenda-btn span { display: none; }
+  .leyenda-btn { padding: 0.55rem; }
+}
 </style>
 </head>
 <body>
@@ -142,6 +225,86 @@ body {
     <span class="next"></span>
   </nav>
 </div>
+
+<button class="leyenda-btn" type="button" aria-label="Leyenda del libro" aria-controls="leyenda-modal">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 5.5c3-.6 5.5-.6 9 0v13c-3.5-.6-6-.6-9 0zM12 5.5c3-.6 5.5-.6 9 0v13c-3.5-.6-6-.6-9 0z"/>
+    <path d="M12 5.5V18.5"/>
+  </svg>
+  <span>Leyenda</span>
+</button>
+<div class="leyenda-overlay" hidden></div>
+<aside class="leyenda-modal" id="leyenda-modal" role="dialog" aria-modal="true"
+       aria-labelledby="leyenda-title" hidden>
+  <header>
+    <h2 id="leyenda-title">Leyenda del libro</h2>
+    <button class="leyenda-close" type="button" aria-label="Cerrar">×</button>
+  </header>
+  <div class="leyenda-body">
+<section class="g-section"><h3><span class="g-num">1</span> Un barrio sin dinero, solo ladrillos</h3><dl>
+<div class="g-row"><dt>Ahorro</dt><dd>ladrillos</dd></div>
+<div class="g-row"><dt>Banco</dt><dd>bodega</dd></div>
+<div class="g-row"><dt>Banco comercial</dt><dd>don Fortunato, el dueño de la bodega (puede ser honesto)</dd></div>
+<div class="g-row"><dt>Ahorradores</dt><dd>los que guardan ladrillos</dd></div>
+<div class="g-row"><dt>Empresarios</dt><dd>los que construyen</dd></div>
+<div class="g-row"><dt>Inversiones</dt><dd>obras (fábricas, laboratorios, centros de datos)</dd></div>
+<div class="g-row"><dt>Tasa de interés</dt><dd>los 10 ladrillos de más por cada 100 (el precio de esperar)</dd></div>
+<div class="g-row"><dt>Preferencia temporal</dt><dd>qué tanto prefiere uno tener las cosas ya en vez de esperar</dd></div>
+<div class="g-row"><dt>Depósito</dt><dd>ladrillos guardados que nadie puede prestar</dd></div>
+</dl></section>
+<section class="g-section"><h3><span class="g-num">2</span> Los billetes honestos</h3><dl>
+<div class="g-row"><dt>Dinero sólido</dt><dd>recibo con ladrillo detrás</dd></div>
+<div class="g-row"><dt>Spread</dt><dd>la diferencia entre lo que don Fortunato cobra y lo que paga</dd></div>
+<div class="g-row"><dt>Otro banco comercial</dt><dd>don Aurelio, con su propia bodega y sus propios recibos</dd></div>
+<div class="g-row"><dt>Billete</dt><dd>el recibo de cada bodega (billete Fortunato, billete Aurelio)</dd></div>
+</dl></section>
+<section class="g-section"><h3><span class="g-num">3</span> La llegada de Lucifer</h3><dl>
+<div class="g-row"><dt>Banco central</dt><dd>Lucifer</dd></div>
+<div class="g-row"><dt>Gobierno</dt><dd>el alcalde del barrio, el que firma la ley de Lucifer</dd></div>
+<div class="g-row"><dt>Curso forzoso</dt><dd>todos obligados a usar el billete Lucifer</dd></div>
+<div class="g-row"><dt>Tasa artificial</dt><dd>el 6 % que impone Lucifer</dd></div>
+<div class="g-row"><dt>Dinero de mentiras</dt><dd>recibo sin ladrillo detrás</dd></div>
+<div class="g-row"><dt>Reserva fraccionaria</dt><dd>don Fortunato prestando los ladrillos de Luisa</dd></div>
+<div class="g-row"><dt>Malas inversiones</dt><dd>obras a medio hacer</dd></div>
+<div class="g-row"><dt>Recesión</dt><dd>el día que se descubre que no hay ladrillos</dd></div>
+</dl></section>
+<section class="g-section"><h3><span class="g-num">4</span> Lucifer le presta al alcalde Kirchner</h3><dl>
+<div class="g-row"><dt>Gobierno</dt><dd>el alcalde Kirchner</dd></div>
+<div class="g-row"><dt>Déficit</dt><dd>gastar más de lo que se cobra</dd></div>
+<div class="g-row"><dt>Inflación</dt><dd>el impuesto escondido: recibos que compran menos</dd></div>
+</dl></section>
+  </div>
+</aside>
+<script>
+(function(){
+  var btn = document.querySelector('.leyenda-btn');
+  var modal = document.getElementById('leyenda-modal');
+  var ov = document.querySelector('.leyenda-overlay');
+  var close = document.querySelector('.leyenda-close');
+  if (!btn || !modal) return;
+  function open(){
+    modal.hidden = false; ov.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){ close.focus(); }, 10);
+    // Si hay sección marcada como current, hacer scroll a ella
+    var cur = modal.querySelector('.g-section.current');
+    if (cur) cur.scrollIntoView({block:'start'});
+  }
+  function closeFn(){
+    modal.hidden = true; ov.hidden = true;
+    document.body.style.overflow = '';
+    btn.focus();
+  }
+  btn.addEventListener('click', open);
+  close.addEventListener('click', closeFn);
+  ov.addEventListener('click', closeFn);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) closeFn();
+  });
+})();
+</script>
+
 
 <div class="theme-switch" role="group" aria-label="Tema">
   <button type="button" data-theme-set="oscuro">Oscuro</button>

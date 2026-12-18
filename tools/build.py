@@ -65,6 +65,41 @@ def inline(text: str) -> str:
     return out
 
 
+# Recolector global: los ítems de leyenda de cada capítulo
+GLOSSARY = []  # lista de (num_cap, título_cap, [(term, def), ...])
+
+_LEYENDA_RE = re.compile(r"^Leyenda(?:\s*\(.*\))?\s*$", re.IGNORECASE)
+_TERM_RE    = re.compile(r"^\*\*([^*]+?)\*\*\s*=\s*(.+)$")
+
+
+def extract_and_strip_leyenda(blocks, num, title):
+    """Si hay un bloque bold-head «Leyenda» seguido de una lista, lo saca
+    de `blocks` y lo registra en GLOSSARY. Devuelve la lista sin leyenda."""
+    out = []
+    i = 0
+    captured = False
+    while i < len(blocks):
+        kind, data = blocks[i]
+        if kind == "bold-head" and _LEYENDA_RE.match(data.strip()):
+            # El siguiente bloque debería ser una lista
+            if i + 1 < len(blocks) and blocks[i + 1][0] == "ul":
+                pairs = []
+                for it in blocks[i + 1][1]:
+                    m = _TERM_RE.match(it.strip())
+                    if m:
+                        pairs.append((m.group(1).strip(), m.group(2).strip()))
+                    else:
+                        pairs.append(("", it.strip()))
+                if pairs:
+                    GLOSSARY.append((num, title, pairs))
+                captured = True
+                i += 2
+                continue
+        out.append(blocks[i])
+        i += 1
+    return out
+
+
 def md_to_blocks(md: str):
     """Agrupa líneas en bloques semánticos (lista, blockquote, h3, hr, párrafo)."""
     lines = md.split("\n")
@@ -271,6 +306,89 @@ body {
   .chapter-title { font-size: 1.8rem; }
   .prose p.lead::first-letter { font-size: 2.5rem; }
 }
+
+/* ===== Botón flotante «Leyenda» + modal ===== */
+.leyenda-btn {
+  position: fixed; left: 16px; bottom: 16px; z-index: 200;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+  background: var(--surface); color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 22px;
+  font-family: var(--font-body); font-size: 0.82rem;
+  cursor: pointer; box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
+  transition: color 0.15s, border-color 0.15s;
+}
+.leyenda-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+.leyenda-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* El atributo [hidden] debe ganarle a los display: flex/block de abajo */
+.leyenda-overlay[hidden], .leyenda-modal[hidden] { display: none !important; }
+
+.leyenda-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(2px);
+}
+.leyenda-modal {
+  position: fixed; z-index: 310;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: calc(100% - 2rem); max-width: 560px;
+  max-height: 80vh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 14px;
+  box-shadow: 0 20px 60px -10px rgba(0,0,0,0.5);
+  font-family: var(--font-body);
+}
+.leyenda-modal header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.leyenda-modal h2 {
+  font-size: 1.05rem; font-weight: 400; letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.leyenda-close {
+  background: transparent; border: none; color: var(--ink-soft);
+  font-size: 1.6rem; line-height: 1; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: color 0.15s, background 0.15s;
+}
+.leyenda-close:hover { color: var(--ink); background: var(--surface); }
+.leyenda-body {
+  padding: 0.3rem 1.4rem 1.4rem;
+  overflow-y: auto;
+}
+.g-section { margin-top: 1.4rem; }
+.g-section h3 {
+  display: flex; align-items: center; gap: 0.7rem;
+  font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft); font-weight: 400;
+  padding-bottom: 0.4rem; margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+.g-section.current h3 { color: var(--verde); border-bottom-color: var(--verde); }
+.g-section .g-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.4rem; height: 1.4rem;
+  border: 1px solid currentColor; border-radius: 50%;
+  font-size: 0.7rem; letter-spacing: 0;
+}
+.g-section dl { margin: 0; padding: 0; }
+.g-row {
+  display: grid; grid-template-columns: 11rem 1fr; gap: 0.8rem;
+  padding: 0.35rem 0; font-size: 0.92rem; line-height: 1.5;
+}
+.g-row dt { font-weight: 600; color: var(--ink); }
+.g-row dd { color: var(--ink); margin: 0; }
+
+@media (max-width: 560px) {
+  .g-row { grid-template-columns: 1fr; gap: 0.1rem; }
+  .g-row dd { color: var(--ink-soft); }
+  .leyenda-btn span { display: none; }
+  .leyenda-btn { padding: 0.55rem; }
+}
 """
 
 THEME_INIT_SCRIPT = (
@@ -309,7 +427,77 @@ THEME_SWITCHER = """
 """
 
 
-def page_html(title, body_html):
+def build_glossary_modal_html(current_num=None) -> str:
+    """Botón flotante + modal con todos los términos del libro agrupados por
+    capítulo. `current_num` marca el capítulo actual (resalta su sección)."""
+    if not GLOSSARY:
+        return ""
+    sections = []
+    for (num, title, pairs) in sorted(GLOSSARY, key=lambda x: x[0]):
+        cur_cls = " current" if num == current_num else ""
+        rows = "\n".join(
+            f'<div class="g-row"><dt>{esc(term)}</dt><dd>{esc(defn)}</dd></div>'
+            for term, defn in pairs
+        )
+        sections.append(
+            f'<section class="g-section{cur_cls}">'
+            f'<h3><span class="g-num">{num}</span> {esc(title)}</h3>'
+            f'<dl>\n{rows}\n</dl>'
+            f'</section>'
+        )
+    body = "\n".join(sections)
+    return f"""
+<button class="leyenda-btn" type="button" aria-label="Leyenda del libro" aria-controls="leyenda-modal">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 5.5c3-.6 5.5-.6 9 0v13c-3.5-.6-6-.6-9 0zM12 5.5c3-.6 5.5-.6 9 0v13c-3.5-.6-6-.6-9 0z"/>
+    <path d="M12 5.5V18.5"/>
+  </svg>
+  <span>Leyenda</span>
+</button>
+<div class="leyenda-overlay" hidden></div>
+<aside class="leyenda-modal" id="leyenda-modal" role="dialog" aria-modal="true"
+       aria-labelledby="leyenda-title" hidden>
+  <header>
+    <h2 id="leyenda-title">Leyenda del libro</h2>
+    <button class="leyenda-close" type="button" aria-label="Cerrar">×</button>
+  </header>
+  <div class="leyenda-body">
+{body}
+  </div>
+</aside>
+<script>
+(function(){{
+  var btn = document.querySelector('.leyenda-btn');
+  var modal = document.getElementById('leyenda-modal');
+  var ov = document.querySelector('.leyenda-overlay');
+  var close = document.querySelector('.leyenda-close');
+  if (!btn || !modal) return;
+  function open(){{
+    modal.hidden = false; ov.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){{ close.focus(); }}, 10);
+    // Si hay sección marcada como current, hacer scroll a ella
+    var cur = modal.querySelector('.g-section.current');
+    if (cur) cur.scrollIntoView({{block:'start'}});
+  }}
+  function closeFn(){{
+    modal.hidden = true; ov.hidden = true;
+    document.body.style.overflow = '';
+    btn.focus();
+  }}
+  btn.addEventListener('click', open);
+  close.addEventListener('click', closeFn);
+  ov.addEventListener('click', closeFn);
+  document.addEventListener('keydown', function(e){{
+    if (e.key === 'Escape' && !modal.hidden) closeFn();
+  }});
+}})();
+</script>
+"""
+
+
+def page_html(title, body_html, modal_html=""):
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -321,15 +509,15 @@ def page_html(title, body_html):
 </head>
 <body>
 {body_html}
+{modal_html}
 {THEME_SWITCHER}
 </body>
 </html>
 """
 
 
-def build_chapter(slug, num, short_title, md_body, prev_info, next_info):
+def build_chapter(slug, num, short_title, blocks, prev_info, next_info):
     """prev_info / next_info son None o (href, label)."""
-    blocks = md_to_blocks(md_body)
     # El primer párrafo queda con drop cap
     prose = render_blocks(blocks, first_lead=True)
     full_title = f"Capítulo {num}: {short_title}"
@@ -357,7 +545,8 @@ def build_chapter(slug, num, short_title, md_body, prev_info, next_info):
   </nav>
 </div>"""
 
-    return page_html(f"{full_title} — {BOOK_TITLE}", body)
+    modal = build_glossary_modal_html(current_num=num)
+    return page_html(f"{full_title} — {BOOK_TITLE}", body, modal)
 
 
 # ---------- Index ----------
@@ -424,7 +613,8 @@ def build_index():
 }
 .cap a.titulo:hover { border-bottom-color: var(--verde); }
 """
-    full_html = page_html(BOOK_TITLE, body).replace(
+    modal = build_glossary_modal_html(current_num=None)
+    full_html = page_html(BOOK_TITLE, body, modal).replace(
         "</style>", index_css + "</style>", 1
     )
     return full_html
@@ -448,14 +638,24 @@ def main():
     bodies = split_chapters(md)
     assert set(bodies.keys()) == {1, 2, 3, 4, 5, 6}, f"faltan capítulos: tengo {sorted(bodies.keys())}"
 
-    # Index
+    # Pasada 1: parse cada capítulo, extraer leyenda (puebla GLOSSARY)
+    chapter_blocks = {}
+    for (slug, num, title) in CHAPTERS:
+        blocks = md_to_blocks(bodies[num])
+        blocks = extract_and_strip_leyenda(blocks, num, title)
+        chapter_blocks[num] = blocks
+
+    print(f"Leyenda recolectada: {len(GLOSSARY)} capítulos con términos, "
+          f"{sum(len(p) for _,_,p in GLOSSARY)} términos en total")
+
+    # Pasada 2: render pages
     (OUT / "index.html").write_text(build_index(), encoding="utf-8")
     print("index.html generado")
 
     for i, (slug, num, title) in enumerate(CHAPTERS):
         prev = None if i == 0 else (f"{CHAPTERS[i-1][0]}.html", CHAPTERS[i-1][2])
         nxt  = None if i == len(CHAPTERS) - 1 else (f"{CHAPTERS[i+1][0]}.html", CHAPTERS[i+1][2])
-        page = build_chapter(slug, num, title, bodies[num], prev, nxt)
+        page = build_chapter(slug, num, title, chapter_blocks[num], prev, nxt)
         (OUT / f"{slug}.html").write_text(page, encoding="utf-8")
         print(f"cap {num}: {slug}.html generado")
 
