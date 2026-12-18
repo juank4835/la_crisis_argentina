@@ -15,37 +15,49 @@ OUT = Path(__file__).resolve().parent.parent
 
 BOOK_TITLE = "La bodega de ladrillos"
 BOOK_SUBTITLE = "La crisis argentina contada para que cualquiera la entienda"
-BOOK_KICKER = "Lectura en seis capítulos"
-BOOK_AUTHOR = "Juan Camilo · 17-dic-2026"
+BOOK_KICKER = "Lectura narrada en ocho capítulos"
+BOOK_AUTHOR = "Juan Camilo · 18-dic-2026"
 
 # Slug -> (num, título corto para índice/nav)
 CHAPTERS = [
-    ("barrio-sin-dinero",   1, "El barrio de los ladrillos"),
-    ("billetes-honestos",   2, "Los billetes honestos"),
-    ("llegada-de-lucifer",  3, "La llegada de Lucifer"),
-    ("alcalde-kirchner",    4, "Lucifer le presta al alcalde Kirchner"),
-    ("lo-que-no-se-ve",     5, "Lo que no se ve"),
-    ("miedo-vuelva-lucifer", 6, "El miedo a que vuelva Lucifer"),
+    ("barrio-sin-dinero",     1, "El barrio de los ladrillos"),
+    ("billetes-honestos",     2, "Los billetes honestos"),
+    ("llegada-de-lucifer",    3, "La llegada de Lucifer"),
+    ("llegada-kirchner",      4, "La llegada de Kirchner"),
+    ("caida-kirchner",        5, "La caída de Kirchner"),
+    ("llegada-milei",         6, "La llegada de Milei"),
+    ("miedo-vuelva-kirchner", 7, "El miedo a que vuelva Kirchner"),
+    ("escoja-su-dinero",      8, "El día que el barrio escoja su dinero"),
 ]
 
-# Capítulos cuyo texto proviene de la versión narrada (bodega-narrada.md)
-# en vez de Crisis argentina.md. El resto usa la fuente original.
-NARRATED_CAPS = {1}
+# Todos los capítulos se cuentan desde la versión narrada de leyenda.
+NARRATED_CAPS = {1, 2, 3, 4, 5, 6, 7, 8}
 
-# Override del h1 de la página (y del texto que lee la narración) para caps
-# donde el narrador anuncia explícitamente el número de capítulo. El título
-# "corto" sigue usándose en el índice y en la nav; el h1 es el que sintetiza
-# ElevenLabs.
+# El h1 incluye «Capítulo N: » para que la voz lo anuncie. El short_title
+# sigue en el índice y en la nav; el h1 es el que sintetiza ElevenLabs y el
+# que inject_word_spans envuelve con spans de karaoke.
 NARRATED_H1 = {
-    "barrio-sin-dinero": "Capítulo 1: el barrio de los ladrillos",
+    "barrio-sin-dinero":     "Capítulo 1: el barrio de los ladrillos",
+    "billetes-honestos":     "Capítulo 2: los billetes honestos",
+    "llegada-de-lucifer":    "Capítulo 3: la llegada de Lucifer",
+    "llegada-kirchner":      'Capítulo 4: la llegada de Kirchner el "Generoso"',
+    "caida-kirchner":        'Capítulo 5: la caída de Kirchner el "Generoso"',
+    "llegada-milei":         'Capítulo 6: la llegada de Milei, "el que promete cerrar el grifo"',
+    "miedo-vuelva-kirchner": 'Capítulo 7: el miedo a que vuelva Kirchner el "Generoso"',
+    "escoja-su-dinero":      "Capítulo 8: el día que el barrio escoja su dinero",
 }
 
-# Prólogo: página especial antes del cap 1, texto siempre narrado.
+# Prólogo y Epílogo: páginas especiales (sin número) antes y después de los
+# capítulos. Texto siempre tomado del MD narrado.
 PROLOGO_SLUG = "prologo"
 PROLOGO_TITLE = "Prólogo"
+EPILOGO_SLUG = "epilogo"
+EPILOGO_TITLE = "Epílogo"
 
-# Solo este set de slugs tiene narración
-CHAPTERS_WITH_AUDIO = {"prologo", "barrio-sin-dinero", "billetes-honestos", "llegada-de-lucifer"}
+# Todos los slugs tienen narración en esta versión del libro.
+CHAPTERS_WITH_AUDIO = (
+    {"prologo", "epilogo"} | {slug for slug, _, _ in CHAPTERS}
+)
 
 PILL_DIR = Path(__file__).resolve().parent / "audio_pill"
 
@@ -645,9 +657,9 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info,
 # ---------- Index ----------
 
 INTRO_PARA = (
-    "Ejemplo armado con Juan Camilo para explicar las crisis en seis capítulos: sin dinero, "
-    "billetes honestos, llega Lucifer, el alcalde Kirchner, lo que no se ve y el miedo a "
-    "que vuelva Lucifer. Base en el libro <em>Principios de Economía</em> de Saifedean Ammous."
+    "Versión narrada para escuchar: la historia de un barrio que guardaba su trabajo en "
+    "ladrillos, hasta que llegó alguien que aprendió a fabricar ladrillos de papel. "
+    "Base en el libro <em>Principios de Economía</em> de Saifedean Ammous."
 )
 
 
@@ -670,6 +682,15 @@ def build_index():
         f'  </div>'
         f'</section>'
     )
+    epilogo_html = (
+        f'<section class="bloque">'
+        f'  <div class="bloque-tit">Al cierre</div>'
+        f'  <div class="cap">'
+        f'    <span class="num">·</span>'
+        f'    <a class="titulo" href="{EPILOGO_SLUG}.html">{esc(EPILOGO_TITLE)}</a>'
+        f'  </div>'
+        f'</section>'
+    )
 
     body = f"""<div class="page">
   <header class="cover">
@@ -687,6 +708,8 @@ def build_index():
     <div class="bloque-tit">Capítulos</div>
 {cap_html}
   </section>
+
+  {epilogo_html}
 </div>"""
 
     # CSS extra solo para el índice
@@ -765,21 +788,28 @@ def split_narrated(md: str):
 
 
 def main():
-    md = SOURCE_MD.read_text(encoding="utf-8")
-    bodies = split_chapters(md)
-    assert set(bodies.keys()) == {1, 2, 3, 4, 5, 6}, f"faltan capítulos: tengo {sorted(bodies.keys())}"
-
-    # Fuente narrada (Prólogo + versión narrada de ciertos capítulos)
+    # Fuente narrada (Prólogo + capítulos 1-8 + Epílogo)
     narrated = {}
     if NARRATED_MD.exists():
         narrated = split_narrated(NARRATED_MD.read_text(encoding="utf-8"))
+
+    # Fuente original de Crisis argentina.md: la usamos solo como fallback para
+    # capítulos NO listados en NARRATED_CAPS. En la versión narrada todos los
+    # caps vienen del narrado; esto queda por compatibilidad.
+    bodies = {}
+    if SOURCE_MD.exists():
+        bodies.update(split_chapters(SOURCE_MD.read_text(encoding="utf-8")))
 
     # Para capítulos listados en NARRATED_CAPS, el cuerpo viene del MD narrado.
     for num in NARRATED_CAPS:
         if num in narrated:
             bodies[num] = narrated[num]
         else:
-            print(f"AVISO: cap {num} marcado como narrado pero no está en {NARRATED_MD}")
+            raise SystemExit(f"Falta cap {num} en {NARRATED_MD}")
+
+    for (slug, num, title) in CHAPTERS:
+        if num not in bodies:
+            raise SystemExit(f"Falta cuerpo del cap {num} ({slug})")
 
     # Pasada 1: parse cada capítulo, extraer leyenda (puebla GLOSSARY)
     chapter_blocks = {}
@@ -788,10 +818,9 @@ def main():
         blocks = extract_and_strip_leyenda(blocks, num, title)
         chapter_blocks[num] = blocks
 
-    # Prólogo
-    prologo_blocks = None
-    if "prologo" in narrated:
-        prologo_blocks = md_to_blocks(narrated["prologo"])
+    # Prólogo y Epílogo
+    prologo_blocks = md_to_blocks(narrated["prologo"]) if "prologo" in narrated else None
+    epilogo_blocks = md_to_blocks(narrated["epilogo"]) if "epilogo" in narrated else None
 
     print(f"Leyenda recolectada: {len(GLOSSARY)} capítulos con términos, "
           f"{sum(len(p) for _,_,p in GLOSSARY)} términos en total")
@@ -800,9 +829,8 @@ def main():
     (OUT / "index.html").write_text(build_index(), encoding="utf-8")
     print("index.html generado")
 
-    # Prólogo (si existe en el MD narrado)
+    # Prólogo
     if prologo_blocks is not None:
-        # Siguiente = cap 1
         nxt_prologo = (f"{CHAPTERS[0][0]}.html", CHAPTERS[0][2])
         prologo_page = build_chapter(
             PROLOGO_SLUG, None, PROLOGO_TITLE, prologo_blocks,
@@ -818,10 +846,25 @@ def main():
             prev = (f"{PROLOGO_SLUG}.html", PROLOGO_TITLE) if prologo_blocks is not None else None
         else:
             prev = (f"{CHAPTERS[i-1][0]}.html", CHAPTERS[i-1][2])
-        nxt  = None if i == len(CHAPTERS) - 1 else (f"{CHAPTERS[i+1][0]}.html", CHAPTERS[i+1][2])
+        if i == len(CHAPTERS) - 1:
+            nxt = (f"{EPILOGO_SLUG}.html", EPILOGO_TITLE) if epilogo_blocks is not None else None
+        else:
+            nxt = (f"{CHAPTERS[i+1][0]}.html", CHAPTERS[i+1][2])
         page = build_chapter(slug, num, title, chapter_blocks[num], prev, nxt)
         (OUT / f"{slug}.html").write_text(page, encoding="utf-8")
         print(f"cap {num}: {slug}.html generado")
+
+    # Epílogo
+    if epilogo_blocks is not None:
+        prev_epilogo = (f"{CHAPTERS[-1][0]}.html", CHAPTERS[-1][2])
+        epilogo_page = build_chapter(
+            EPILOGO_SLUG, None, EPILOGO_TITLE, epilogo_blocks,
+            prev_info=prev_epilogo, next_info=None,
+            eyebrow="La bodega de ladrillos · Epílogo",
+            current_num=None,
+        )
+        (OUT / f"{EPILOGO_SLUG}.html").write_text(epilogo_page, encoding="utf-8")
+        print(f"{EPILOGO_SLUG}.html generado")
 
 
 if __name__ == "__main__":

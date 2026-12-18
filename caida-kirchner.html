@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('ui:theme')||'sepia';if(t!=='oscuro')d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo 5: La caída de Kirchner — La bodega de ladrillos</title>
+<style>
+:root {
+  --bg: #1c1c1c;
+  --surface: #262626;
+  --ink: #ebe9e4;
+  --ink-soft: #9a988f;
+  --rule: #3a3a38;
+  --verde: #FF7A18;
+  --font-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+:root[data-theme="sepia"]{ --bg:#f3ead6; --surface:#e9dcc0; --ink:#2f2718; --ink-soft:#6e6048; --rule:#d6c9ab; }
+:root[data-theme="claro"]{ --bg:#fbf9f5; --surface:#eeeae3; --ink:#1a1916; --ink-soft:#5d584f; --rule:#e2ddd3; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 19px; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); line-height: 1.7;
+}
+.page { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 7rem; }
+
+/* Portada / cabecera de capítulo */
+.chapter-eyebrow {
+  font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--verde); text-align: center; margin-bottom: 1.4rem;
+}
+.chapter-title {
+  font-size: 2.3rem; font-weight: 400; line-height: 1.15;
+  letter-spacing: -0.012em; text-align: center; margin-bottom: 0.8rem;
+}
+.chapter-subtitle {
+  font-size: 1rem; font-style: italic; color: var(--ink-soft);
+  text-align: center; max-width: 34rem; margin: 0 auto 2.6rem;
+}
+.ornament { text-align: center; color: var(--verde); letter-spacing: 0.5em; margin: 2rem 0 3rem; }
+
+/* Prosa */
+.prose p { margin-bottom: 1.1rem; font-size: 1.05rem; }
+.prose p.lead::first-letter {
+  font-size: 3.2rem; float: left; line-height: 0.9; padding: 0.25rem 0.7rem 0 0;
+  font-weight: 400; color: var(--verde);
+}
+.prose h2.section-subtitle {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 1.3rem; letter-spacing: 0.01em;
+  color: var(--ink); margin: 3rem 0 1rem;
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
+}
+.prose h3.mini-head {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--verde); margin: 2rem 0 0.9rem;
+}
+.prose ul { list-style: none; padding-left: 0; margin: 1rem 0 1.6rem; }
+.prose ul li {
+  position: relative; padding-left: 1.5rem; margin-bottom: 0.6rem; line-height: 1.65;
+}
+.prose ul li::before {
+  content: '·'; position: absolute; left: 0.4rem; top: -0.1em;
+  color: var(--verde); font-weight: 700; font-size: 1.4em;
+}
+.prose a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.prose a:hover { border-bottom-color: var(--verde); }
+
+.prose .pull-quote {
+  margin: 2rem 0; padding: 0.3rem 0 0.3rem 1.4rem;
+  border-left: 2px solid var(--rule);
+}
+.prose .pull-quote p { font-style: italic; margin: 0; color: var(--ink); }
+.prose blockquote.warning {
+  margin: 2rem 0; padding: 1.1rem 1.3rem;
+  background: var(--surface); border-left: 3px solid var(--verde); border-radius: 4px;
+}
+.prose blockquote.warning p { margin: 0; font-size: 0.98rem; }
+.prose hr.divider {
+  border: none; height: 1px; background: var(--rule); margin: 2.4rem 0;
+}
+.prose p.note {
+  font-size: 0.85rem; color: var(--ink-soft); font-style: italic;
+  border-top: 1px dashed var(--rule); padding-top: 0.9rem; margin-top: 2rem;
+}
+
+/* Nav entre capítulos */
+.nav-foot {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem;
+  align-items: center;
+  margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+}
+.nav-foot a { color: var(--ink-soft); text-decoration: none; transition: color 0.15s; }
+.nav-foot a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--verde);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.nav-foot .prev { text-align: left; }
+.nav-foot .idx { text-align: center; }
+.nav-foot .next { text-align: right; }
+
+/* Selector de tema flotante */
+.theme-switch {
+  position: fixed; right: 16px; bottom: 16px; z-index: 200;
+  display: flex; gap: 0.3rem; padding: 0.3rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
+  box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
+}
+.theme-switch button {
+  background: transparent; border: none; color: var(--ink-soft);
+  padding: 0.35rem 0.7rem; border-radius: 16px; font-family: var(--font-body);
+  font-size: 0.78rem; cursor: pointer; letter-spacing: 0.02em;
+}
+.theme-switch button.active { background: var(--verde); color: #fff; }
+
+@media (max-width: 640px) {
+  html { font-size: 17px; }
+  .page { padding: 3rem 1.1rem 5rem; }
+  .chapter-title { font-size: 1.8rem; }
+  .prose p.lead::first-letter { font-size: 2.5rem; }
+}
+
+/* ===== Botón flotante «Leyenda» + modal ===== */
+.leyenda-btn {
+  position: fixed; left: 16px; bottom: 16px; z-index: 200;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+  background: var(--surface); color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 22px;
+  font-family: var(--font-body); font-size: 0.82rem;
+  cursor: pointer; box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
+  transition: color 0.15s, border-color 0.15s;
+}
+.leyenda-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+.leyenda-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* El atributo [hidden] debe ganarle a los display: flex/block de abajo */
+.leyenda-overlay[hidden], .leyenda-modal[hidden] { display: none !important; }
+
+.leyenda-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(2px);
+}
+.leyenda-modal {
+  position: fixed; z-index: 310;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: calc(100% - 2rem); max-width: 560px;
+  max-height: 80vh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 14px;
+  box-shadow: 0 20px 60px -10px rgba(0,0,0,0.5);
+  font-family: var(--font-body);
+}
+.leyenda-modal header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.leyenda-modal h2 {
+  font-size: 1.05rem; font-weight: 400; letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.leyenda-close {
+  background: transparent; border: none; color: var(--ink-soft);
+  font-size: 1.6rem; line-height: 1; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: color 0.15s, background 0.15s;
+}
+.leyenda-close:hover { color: var(--ink); background: var(--surface); }
+.leyenda-body {
+  padding: 0.3rem 1.4rem 1.4rem;
+  overflow-y: auto;
+}
+.g-section { margin-top: 1.4rem; }
+.g-section h3 {
+  display: flex; align-items: center; gap: 0.7rem;
+  font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft); font-weight: 400;
+  padding-bottom: 0.4rem; margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+.g-section.current h3 { color: var(--verde); border-bottom-color: var(--verde); }
+.g-section .g-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.4rem; height: 1.4rem;
+  border: 1px solid currentColor; border-radius: 50%;
+  font-size: 0.7rem; letter-spacing: 0;
+}
+.g-section dl { margin: 0; padding: 0; }
+.g-row {
+  display: grid; grid-template-columns: 11rem 1fr; gap: 0.8rem;
+  padding: 0.35rem 0; font-size: 0.92rem; line-height: 1.5;
+}
+.g-row dt { font-weight: 600; color: var(--ink); }
+.g-row dd { color: var(--ink); margin: 0; }
+
+@media (max-width: 560px) {
+  .g-row { grid-template-columns: 1fr; gap: 0.1rem; }
+  .g-row dd { color: var(--ink-soft); }
+  .leyenda-btn span { display: none; }
+  .leyenda-btn { padding: 0.55rem; }
+}
+
+/* En capítulos con audio, subir el switcher de tema para no chocar con la pill */
+body.has-audio .theme-switch { bottom: calc(16px + 68px); }
+
+/* ===== Spans de karaoke (narración cap 1) ===== */
+.prose .w { cursor: pointer; transition: color 0.25s ease, background-color 0.15s ease; border-radius: 2px; }
+.prose .w.leida  { color: var(--ink-soft); opacity: 0.85; }
+.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; }
+.prose .w.activa.hl { box-shadow: inset 0 -1.5px 0 rgba(255,122,24,0.95); }
+.prose .w.leida.hl  { opacity: 1; }
+body.karaoke-off .prose .w { cursor: text; }
+body.karaoke-off .prose .w.leida,
+body.karaoke-off .prose .w.activa { color: inherit; background-color: transparent; opacity: 1; padding: 0; }
+
+/* AUDIO PILL v2 — flotante, colapsa/expande, con skip + toggle karaoke + memoria */
+.audio-pill { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 100; display: flex; align-items: center; background: rgba(38,38,38,0.92); border: 1px solid var(--rule); border-radius: 28px; box-shadow: 0 12px 36px -14px rgba(0,0,0,0.75), 0 2px 8px -2px rgba(0,0,0,0.25); font-family: var(--font-body); height: 48px; padding: 4px; overflow: hidden; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); transition: width 0.32s cubic-bezier(0.4,0,0.2,1), background 0.2s, box-shadow 0.2s; width: 56px; }
+.audio-pill[data-state="expanded"] { width: min(460px, calc(100vw - 2.5rem)); }
+.audio-pill:hover { box-shadow: 0 16px 40px -12px rgba(0,0,0,0.85), 0 4px 10px -2px rgba(0,0,0,0.3); }
+.ap-play { flex: 0 0 40px; height: 40px; border-radius: 50%; border: none; background: var(--verde); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, transform 0.1s; }
+.ap-play:hover { background: #d96a14; transform: scale(1.04); }
+.ap-play:active { transform: scale(0.96); }
+.ap-play:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+.ap-play svg { width: 16px; height: 16px; fill: currentColor; pointer-events: none; }
+.ap-icon-play { margin-left: 2px; }
+.ap-meta { display: flex; align-items: center; gap: 0.35rem; margin-left: 0.4rem; margin-right: 0.2rem; flex: 1; min-width: 0; opacity: 0; transform: translateX(-4px); transition: opacity 0.18s 0.08s, transform 0.28s cubic-bezier(0.4,0,0.2,1); }
+.audio-pill[data-state="expanded"] .ap-meta { opacity: 1; transform: translateX(0); }
+.audio-pill[data-state="collapsed"] .ap-meta { pointer-events: none; }
+.ap-btn { flex: 0 0 28px; height: 28px; border-radius: 50%; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, color 0.2s; }
+.ap-btn:hover { background: var(--rule); color: var(--ink); }
+.ap-btn:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-btn svg { width: 14px; height: 14px; pointer-events: none; }
+.ap-btn.active { color: var(--verde); }
+.ap-skip svg { fill: currentColor; stroke: none; }
+.ap-skip .skip-label { font: 600 7px/1 ui-monospace, monospace; fill: currentColor; }
+.ap-karaoke svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ap-karaoke .strike { display: none; }
+body.karaoke-off .ap-karaoke .strike { display: block; }
+.ap-track { flex: 1; min-width: 40px; height: 24px; position: relative; cursor: pointer; }
+.ap-rail { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: var(--rule); transform: translateY(-50%); border-radius: 1px; }
+.ap-fill { position: absolute; top: 50%; left: 0; height: 2px; width: 0; background: var(--verde); transform: translateY(-50%); border-radius: 1px; transition: width 0.1s linear; }
+.ap-thumb { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--verde); transform: translate(-50%,-50%); opacity: 0; transition: opacity 0.2s; }
+.audio-pill:hover .ap-thumb, .ap-track:focus-visible .ap-thumb, .ap-track.dragging .ap-thumb { opacity: 1; transform: translate(-50%,-50%) scale(1.3); }
+.ap-time { font-size: 0.78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; white-space: nowrap; min-width: 78px; text-align: right; } .ap-duration { color: var(--ink-soft); opacity: 0.75; } .ap-sep { color: var(--ink-soft); opacity: 0.6; padding: 0 0.05em; }
+.audio-pill.playing .ap-time { color: var(--verde); }
+.ap-rate { flex: 0 0 auto; background: transparent; border: 1px solid var(--rule); color: var(--ink-soft); border-radius: 12px; height: 24px; padding: 0 8px; font-size: 0.7rem; font-family: inherit; cursor: pointer; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.ap-rate:hover { color: var(--ink); border-color: var(--ink-soft); }
+.ap-rate:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-rate.active { color: var(--verde); border-color: var(--verde); }
+.ap-close { flex: 0 0 26px; height: 26px; border-radius: 50%; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, color 0.2s; }
+.ap-close:hover { background: var(--rule); color: var(--ink); }
+.ap-close:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-close svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.audio-pill[data-state="collapsed"]::after { content: attr(data-duration); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: var(--surface); border: 1px solid var(--rule); color: var(--ink-soft); padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.72rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.audio-pill[data-state="collapsed"]:hover::after, .audio-pill[data-state="collapsed"]:focus-within::after { opacity: 1; }
+.ap-resume-hint { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: var(--surface); border: 1px solid var(--verde); color: var(--verde); padding: 0.3rem 0.7rem; border-radius: 12px; font-size: 0.72rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.ap-resume-hint.show { opacity: 1; }
+@media (max-width: 640px) {
+  .audio-pill { right: 0.85rem; bottom: 0.85rem; }
+  .audio-pill[data-state="expanded"] { left: 0.85rem; right: 0.85rem; width: auto; }
+  .audio-pill[data-state="collapsed"]::after { display: none; }
+  .ap-karaoke { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audio-pill, .ap-fill, .ap-play, .ap-meta { transition: none; }
+}
+
+/* ===== usabilidad-v1 ===== */
+:root[data-theme="sepia"]{ --bg:#f3ead6; --surface:#e9dcc0; --ink:#2f2718; --ink-soft:#6e6048; --rule:#d6c9ab; }
+:root[data-theme="claro"]{ --bg:#fbf9f5; --surface:#eeeae3; --ink:#1a1916; --ink-soft:#5d584f; --rule:#e2ddd3; }
+:root[data-theme="sepia"] body::before,
+:root[data-theme="claro"] body::before{ opacity:.5; }
+
+.read-progress{ position:fixed; top:0; left:0; height:3px; width:100%; background:transparent; z-index:300; pointer-events:none; }
+.read-progress > i{ display:block; height:100%; width:0; background:var(--verde); transition:width .08s linear; }
+
+.ui-settings{ position:fixed; top:14px; right:14px; z-index:260; font-family:var(--font-body); }
+.ui-gear{ width:42px; height:42px; border-radius:50%; border:1px solid var(--rule); background:var(--surface); color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px -6px rgba(0,0,0,.5); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.ui-gear:hover{ color:var(--ink); }
+.ui-gear svg{ width:20px; height:20px; }
+.ui-panel{ position:absolute; top:50px; right:0; width:214px; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px; box-shadow:0 12px 32px -8px rgba(0,0,0,.55); display:none; }
+.ui-panel.open{ display:block; }
+.ui-panel h4{ font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .55rem; font-weight:400; }
+.ui-row{ display:flex; gap:6px; margin-bottom:13px; }
+.ui-row:last-child{ margin-bottom:0; }
+.ui-row button{ flex:1; padding:.5rem .2rem; border:1px solid var(--rule); background:transparent; color:var(--ink-soft); border-radius:8px; cursor:pointer; font-family:var(--font-body); font-size:.9rem; line-height:1; }
+.ui-row button.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+.chapter-meta{ font-family:var(--font-body); font-size:.82rem; color:var(--ink-soft); letter-spacing:.02em; margin-top:.6rem; }
+
+.resume-read{ position:fixed; left:16px; bottom:18px; z-index:240; background:var(--surface); color:var(--ink); border:1px solid var(--rule); border-radius:22px; padding:.55rem .95rem; font-family:var(--font-body); font-size:.86rem; cursor:pointer; box-shadow:0 6px 20px -6px rgba(0,0,0,.5); display:none; }
+.resume-read.show{ display:inline-flex; align-items:center; gap:.4rem; }
+
+.next-card{ position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(10px); z-index:250; background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:1rem 1.2rem; box-shadow:0 16px 40px -10px rgba(0,0,0,.6); font-family:var(--font-body); text-align:center; max-width:88vw; opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; }
+.next-card.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+.next-card .nc-label{ font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); }
+.next-card .nc-title{ font-size:1.05rem; color:var(--ink); margin:.3rem 0 .85rem; }
+.next-card .nc-actions{ display:flex; gap:.5rem; justify-content:center; }
+.next-card button, .next-card a{ border:1px solid var(--rule); background:transparent; color:var(--ink); border-radius:20px; padding:.45rem 1rem; font-family:var(--font-body); font-size:.9rem; cursor:pointer; text-decoration:none; }
+.next-card .nc-go{ background:var(--verde); border-color:var(--verde); color:#fff; }
+
+.skip-link{ position:absolute; left:-999px; top:0; z-index:400; background:var(--verde); color:#fff; padding:.6rem 1rem; border-radius:0 0 8px 0; font-family:var(--font-body); }
+.skip-link:focus{ left:0; }
+
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus-visible{ outline:2px solid var(--verde); outline-offset:2px; border-radius:3px; }
+.audio-pill .ap-play{ min-width:44px; min-height:44px; }
+@media (max-width:640px){ .ui-settings{ top:10px; right:10px; } .resume-read{ bottom:14px; } }
+
+/* hl-colors-v2 */
+:root{
+  --hl-color-a: rgba(255,238,0,0.95);   /* amarillo · importante */
+  --hl-color-n: rgba(255,150,40,0.95);  /* naranja  · cita/dato */
+  --hl-color-v: rgba(120,210,120,0.95); /* verde    · me convence */
+  --hl-color-c: rgba(255,128,128,0.95); /* coral    · dudo/revisar */
+}
+:root[data-theme="sepia"]{
+  --hl-color-a: rgba(212,160,0,0.9);
+  --hl-color-n: rgba(208,110,30,0.9);
+  --hl-color-v: rgba(80,150,80,0.9);
+  --hl-color-c: rgba(200,80,80,0.9);
+}
+:root[data-theme="claro"]{
+  --hl-color-a: rgba(218,160,0,0.95);
+  --hl-color-n: rgba(214,108,28,0.95);
+  --hl-color-v: rgba(64,140,64,0.95);
+  --hl-color-c: rgba(204,72,72,0.95);
+}
+.hl[data-c="a"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-a) !important; }
+.hl[data-c="n"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-n) !important; }
+.hl[data-c="v"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-v) !important; }
+.hl[data-c="c"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-c) !important; }
+.hl[data-c="a"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-a) !important; }
+.hl[data-c="n"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-n) !important; }
+.hl[data-c="v"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-v) !important; }
+.hl[data-c="c"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-c) !important; }
+
+.hl-swatch{
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: transparent; cursor: pointer; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 0 2px;
+  position: relative;
+}
+.hl-swatch::after{
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--sw-color);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+}
+.hl-swatch[data-c="a"]{ --sw-color: var(--hl-color-a); }
+.hl-swatch[data-c="n"]{ --sw-color: var(--hl-color-n); }
+.hl-swatch[data-c="v"]{ --sw-color: var(--hl-color-v); }
+.hl-swatch[data-c="c"]{ --sw-color: var(--hl-color-c); }
+.hl-swatch:hover{ border-color: var(--rule); }
+.hl-swatch.current{ border-color: var(--ink); }
+.hl-toolbar .hl-divider{ display:inline-block; width:1px; height:18px; background: var(--rule); margin: 0 4px; vertical-align: middle; }
+
+/* En móvil la barra se ancla al fondo (lejos del menú nativo del SO),
+   más grande para tocar bien con el dedo. En desktop sigue contextual. */
+@media (max-width: 640px) {
+  .hl-toolbar {
+    position: fixed !important;
+    left: 16px !important; right: 16px !important;
+    top: auto !important; bottom: 84px !important;
+    max-width: none;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 20px 44px -10px rgba(0,0,0,0.75);
+    text-align: center;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .hl-swatch{ width: 38px; height: 38px; margin: 0 4px; }
+  .hl-swatch::after{ width: 22px; height: 22px; }
+  .hl-toolbar .hl-btn{ padding: 0.62rem 1rem; font-size: 0.92rem; }
+  .hl-toolbar .hl-divider{ height: 22px; margin: 0 6px; }
+}
+
+/* pill-polish-v1 */
+:root[data-theme="sepia"] .audio-pill,
+:root[data-theme="claro"] .audio-pill {
+  background: var(--surface);
+  border-color: var(--rule);
+  box-shadow:
+    0 14px 32px -14px rgba(80, 60, 30, 0.32),
+    0 4px 10px -2px rgba(80, 60, 30, 0.12),
+    0 0 0 3px rgba(255, 122, 24, 0.06);
+}
+:root[data-theme="sepia"] .audio-pill:hover,
+:root[data-theme="claro"] .audio-pill:hover {
+  box-shadow:
+    0 18px 40px -12px rgba(80, 60, 30, 0.42),
+    0 6px 14px -2px rgba(80, 60, 30, 0.18),
+    0 0 0 4px rgba(255, 122, 24, 0.10);
+}
+:root[data-theme="sepia"] .audio-pill .ap-play,
+:root[data-theme="claro"] .audio-pill .ap-play {
+  box-shadow:
+    0 4px 12px -2px rgba(255, 122, 24, 0.55),
+    0 2px 4px -1px rgba(0, 0, 0, 0.15);
+}
+:root[data-theme="sepia"] .audio-pill .ap-play:hover,
+:root[data-theme="claro"] .audio-pill .ap-play:hover {
+  box-shadow:
+    0 6px 16px -2px rgba(255, 122, 24, 0.7),
+    0 3px 6px -1px rgba(0, 0, 0, 0.2);
+}
+/* En claro/sepia, el texto del rate y los iconos secundarios necesitan tomar
+   los colores del tema (algunos estaban hardcoded a tono oscuro). */
+:root[data-theme="sepia"] .audio-pill .ap-rate,
+:root[data-theme="claro"] .audio-pill .ap-rate { color: var(--ink-soft); border-color: var(--rule); }
+:root[data-theme="sepia"] .audio-pill .ap-rate:hover,
+:root[data-theme="claro"] .audio-pill .ap-rate:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+/* Pequeño realce permanente del play en oscuro también, para que el botón
+   principal sienta más «vivo» en cualquier tema (cambio sutil). */
+.audio-pill .ap-play {
+  box-shadow: 0 3px 10px -2px rgba(255, 122, 24, 0.35);
+}
+.audio-pill .ap-play:hover {
+  box-shadow: 0 5px 14px -2px rgba(255, 122, 24, 0.5);
+}
+
+/* ===== Citas en bloque — alineadas a la izquierda, filete fino gris ===== */
+.prose .pull-quote {
+  margin: 2.4rem 0; padding: 0.3rem 0 0.3rem 1.5rem;
+  border-left: 2px solid var(--rule);
+}
+.prose .pull-quote p {
+  font-size: 1.06rem; font-style: italic; line-height: 1.7; color: var(--ink); margin: 0 0 0.7rem;
+}
+.prose .pull-quote cite {
+  display: block; font-style: italic; font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft);
+}
+
+/* ===== Ajás (feature de edición — invisible por defecto) =====
+   Un párrafo marcado como <p class="aja"> es donde vive el "clic" conceptual
+   del capítulo. Cuando el interruptor del índice está apagado (sin atributo
+   data-ajas en el html), no hay ninguna regla aplicada: el párrafo se ve
+   exactamente igual que cualquier otro. Cuando se prende, recibe un filete
+   sutil a la izquierda y un fondo levísimo del color de acento del libro.
+   El texto no cambia de tamaño ni de posición —solo cobra contorno—. */
+[data-ajas="on"] .prose .aja {
+  border-left: 2px solid var(--verde);
+  background: rgba(255, 122, 24, 0.06);
+  padding: 0.4rem 1rem 0.4rem 1.1rem;
+  margin-left: -1.1rem;
+  margin-right: -1rem;
+  border-radius: 2px 6px 6px 2px;
+}
+</style>
+</head>
+<body class="has-audio">
+<div class="page">
+  <div class="chapter-eyebrow">La bodega de ladrillos · Capítulo 5</div>
+  <h1 class="chapter-title"><span class="w" data-w="0">Capítulo</span> <span class="w" data-w="1">5</span>: <span class="w" data-w="2">la</span> <span class="w" data-w="3">caída</span> <span class="w" data-w="4">de</span> <span class="w" data-w="5">Kirchner</span> <span class="w" data-w="6">el</span> "<span class="w" data-w="7">Generoso</span>"</h1>
+  <div class="ornament">• • •</div>
+  <div class="prose">
+<p class="lead"><span class="w" data-w="8">Toda</span> <span class="w" data-w="9">fiesta</span> <span class="w" data-w="10">trae</span> <span class="w" data-w="11">su</span> <span class="w" data-w="12">factura</span>.</p>
+<p><span class="w" data-w="13">Y</span> <span class="w" data-w="14">la</span> <span class="w" data-w="15">de</span> <span class="w" data-w="16">Kirchner</span> <span class="w" data-w="17">el</span> "<span class="w" data-w="18">Generoso</span>" <span class="w" data-w="19">llegó</span> <span class="w" data-w="20">como</span> <span class="w" data-w="21">inflación</span>.</p>
+<p><span class="w" data-w="22">En</span> <span class="w" data-w="23">las</span> <span class="w" data-w="24">bodegas</span> <span class="w" data-w="25">no</span> <span class="w" data-w="26">había</span> <span class="w" data-w="27">ni</span> <span class="w" data-w="28">un</span> <span class="w" data-w="29">ladrillo</span> <span class="w" data-w="30">más</span>. <span class="w" data-w="31">Lo</span> <span class="w" data-w="32">que</span> <span class="w" data-w="33">había</span> <span class="w" data-w="34">eran</span> <span class="w" data-w="35">muchas</span> <span class="w" data-w="36">más</span> <span class="w" data-w="37">lucas</span>, <span class="w" data-w="38">buscando</span> <span class="w" data-w="39">los</span> <span class="w" data-w="40">mismos</span> <span class="w" data-w="41">ladrillos</span>, <span class="w" data-w="42">el</span> <span class="w" data-w="43">mismo</span> <span class="w" data-w="44">pan</span>, <span class="w" data-w="45">la</span> <span class="w" data-w="46">misma</span> <span class="w" data-w="47">papa</span>.</p>
+<p><span class="w" data-w="48">Y</span> <span class="w" data-w="49">los</span> <span class="w" data-w="50">precios</span> <span class="w" data-w="51">empezaron</span> <span class="w" data-w="52">a</span> <span class="w" data-w="53">subir</span>.</p>
+<p><span class="w" data-w="54">Nadie</span> <span class="w" data-w="55">le</span> <span class="w" data-w="56">cobró</span> <span class="w" data-w="57">un</span> <span class="w" data-w="58">impuesto</span> <span class="w" data-w="59">a</span> <span class="w" data-w="60">Luisa</span>. <span class="w" data-w="61">Pero</span> <span class="w" data-w="62">sus</span> <span class="w" data-w="63">lucas</span> <span class="w" data-w="64">compraban</span> <span class="w" data-w="65">cada</span> <span class="w" data-w="66">mes</span> <span class="w" data-w="67">menos</span>.</p>
+<p><span class="w" data-w="68">Kirchner</span> <span class="w" data-w="69">gastó</span>. <span class="w" data-w="70">Y</span> <span class="w" data-w="71">Luisa</span> <span class="w" data-w="72">pagó</span> <span class="w" data-w="73">sin</span> <span class="w" data-w="74">darse</span> <span class="w" data-w="75">cuenta</span>.</p>
+<p><span class="w" data-w="76">Pero</span> <span class="w" data-w="77">a</span> <span class="w" data-w="78">Luisa</span> <span class="w" data-w="79">le</span> <span class="w" data-w="80">esperaba</span> <span class="w" data-w="81">algo</span> <span class="w" data-w="82">peor</span>.</p>
+<p><span class="w" data-w="83">Un</span> <span class="w" data-w="84">día</span> <span class="w" data-w="85">fue</span> <span class="w" data-w="86">donde</span> <span class="w" data-w="87">don</span> <span class="w" data-w="88">Aurelio</span> <span class="w" data-w="89">a</span> <span class="w" data-w="90">buscar</span> <span class="w" data-w="91">sus</span> <span class="w" data-w="92">cien</span> <span class="w" data-w="93">mil</span> <span class="w" data-w="94">ladrillos</span>.</p>
+<p><span class="w" data-w="95">No</span> <span class="w" data-w="96">estaban</span>.</p>
+<p><span class="w" data-w="97">Don</span> <span class="w" data-w="98">Aurelio</span> <span class="w" data-w="99">los</span> <span class="w" data-w="100">había</span> <span class="w" data-w="101">prestado</span>.</p>
+<p><span class="w" data-w="102">Lucifer</span> <span class="w" data-w="103">corrió</span> <span class="w" data-w="104">a</span> <span class="w" data-w="105">rescatarlo</span>, <span class="w" data-w="106">con</span> <span class="w" data-w="107">lucas</span> <span class="w" data-w="108">recién</span> <span class="w" data-w="109">impresas</span>. <span class="w" data-w="110">Y</span> <span class="w" data-w="111">don</span> <span class="w" data-w="112">Aurelio</span> <span class="w" data-w="113">le</span> <span class="w" data-w="114">pagó</span> <span class="w" data-w="115">a</span> <span class="w" data-w="116">Luisa</span> <span class="w" data-w="117">con</span> <span class="w" data-w="118">esas</span> <span class="w" data-w="119">lucas</span>.</p>
+<p><span class="w" data-w="120">Cien</span> <span class="w" data-w="121">mil</span> <span class="w" data-w="122">lucas</span>. <span class="w" data-w="123">Que</span> <span class="w" data-w="124">ya</span> <span class="w" data-w="125">no</span> <span class="w" data-w="126">compraban</span> <span class="w" data-w="127">ni</span> <span class="w" data-w="128">la</span> <span class="w" data-w="129">mitad</span> <span class="w" data-w="130">de</span> <span class="w" data-w="131">lo</span> <span class="w" data-w="132">que</span> <span class="w" data-w="133">ella</span> <span class="w" data-w="134">había</span> <span class="w" data-w="135">guardado</span>.</p>
+<p><span class="w" data-w="136">Luisa</span> <span class="w" data-w="137">había</span> <span class="w" data-w="138">pagado</span> <span class="w" data-w="139">para</span> <span class="w" data-w="140">que</span> <span class="w" data-w="141">le</span> <span class="w" data-w="142">cuidaran</span> <span class="w" data-w="143">sus</span> <span class="w" data-w="144">ladrillos</span>.</p>
+<p><span class="w" data-w="145">Y</span> <span class="w" data-w="146">le</span> <span class="w" data-w="147">devolvieron</span> <span class="w" data-w="148">papel</span> <span class="w" data-w="149">que</span> <span class="w" data-w="150">se</span> <span class="w" data-w="151">derretía</span>.</p>
+<p><span class="w" data-w="152">Eso</span> <span class="w" data-w="153">es</span> <span class="w" data-w="154">la</span> <span class="w" data-w="155">inflación</span>. <span class="w" data-w="156">Un</span> <span class="w" data-w="157">impuesto</span> <span class="w" data-w="158">que</span> <span class="w" data-w="159">nadie</span> <span class="w" data-w="160">votó</span>.</p>
+<p><span class="w" data-w="161">Y</span> <span class="w" data-w="162">lo</span> <span class="w" data-w="163">que</span> <span class="w" data-w="164">quitaba</span> <span class="w" data-w="165">no</span> <span class="w" data-w="166">era</span> <span class="w" data-w="167">papel</span>.</p>
+<p><span class="w" data-w="168">Cada</span> <span class="w" data-w="169">ladrillo</span> <span class="w" data-w="170">que</span> <span class="w" data-w="171">Hernando</span> <span class="w" data-w="172">guardó</span> <span class="w" data-w="173">le</span> <span class="w" data-w="174">había</span> <span class="w" data-w="175">costado</span> <span class="w" data-w="176">horas</span> <span class="w" data-w="177">de</span> <span class="w" data-w="178">trabajo</span>. <span class="w" data-w="179">Sus</span> <span class="w" data-w="180">cuatrocientos</span> <span class="w" data-w="181">mil</span> <span class="w" data-w="182">ladrillos</span> <span class="w" data-w="183">eran</span> <span class="w" data-w="184">años</span> <span class="w" data-w="185">de</span> <span class="w" data-w="186">su</span> <span class="w" data-w="187">vida</span>.</p>
+<p><span class="w" data-w="188">Si</span> <span class="w" data-w="189">Hernando</span> <span class="w" data-w="190">trabajó</span> <span class="w" data-w="191">diez</span> <span class="w" data-w="192">años</span> <span class="w" data-w="193">para</span> <span class="w" data-w="194">juntar</span> <span class="w" data-w="195">su</span> <span class="w" data-w="196">ahorro</span>, <span class="w" data-w="197">y</span> <span class="w" data-w="198">la</span> <span class="w" data-w="199">inflación</span> <span class="w" data-w="200">le</span> <span class="w" data-w="201">quitó</span> <span class="w" data-w="202">la</span> <span class="w" data-w="203">mitad</span>, <span class="w" data-w="204">entonces</span> <span class="w" data-w="205">cinco</span> <span class="w" data-w="206">de</span> <span class="w" data-w="207">esos</span> <span class="w" data-w="208">años</span> <span class="w" data-w="209">los</span> <span class="w" data-w="210">trabajó</span> <span class="w" data-w="211">para</span> <span class="w" data-w="212">Kirchner</span>.</p>
+<p><span class="w" data-w="213">Nadie</span> <span class="w" data-w="214">le</span> <span class="w" data-w="215">preguntó</span>.</p>
+<p><span class="w" data-w="216">No</span> <span class="w" data-w="217">firmó</span> <span class="w" data-w="218">nada</span>.</p>
+<p><span class="w" data-w="219">Trabajó</span> <span class="w" data-w="220">para</span> <span class="w" data-w="221">otro</span>, <span class="w" data-w="222">sin</span> <span class="w" data-w="223">poder</span> <span class="w" data-w="224">decir</span> <span class="w" data-w="225">que</span> <span class="w" data-w="226">no</span>.</p>
+<p><span class="w" data-w="227">Hay</span> <span class="w" data-w="228">una</span> <span class="w" data-w="229">palabra</span> <span class="w" data-w="230">antigua</span> <span class="w" data-w="231">para</span> <span class="w" data-w="232">eso</span>.</p>
+<p><span class="w" data-w="233">Esclavitud</span>.</p>
+<p><span class="w" data-w="234">Sin</span> <span class="w" data-w="235">cadenas</span>. <span class="w" data-w="236">Pero</span> <span class="w" data-w="237">a</span> <span class="w" data-w="238">cuotas</span>.</p>
+<p><span class="w" data-w="239">Hernando</span> <span class="w" data-w="240">seguía</span> <span class="w" data-w="241">siendo</span> <span class="w" data-w="242">dueño</span> <span class="w" data-w="243">de</span> <span class="w" data-w="244">su</span> <span class="w" data-w="245">cuerpo</span>. <span class="w" data-w="246">Pero</span> <span class="w" data-w="247">ya</span> <span class="w" data-w="248">no</span> <span class="w" data-w="249">del</span> <span class="w" data-w="250">tiempo</span> <span class="w" data-w="251">que</span> <span class="w" data-w="252">había</span> <span class="w" data-w="253">trabajado</span>.</p>
+<p><span class="w" data-w="254">Por</span> <span class="w" data-w="255">eso</span> <span class="w" data-w="256">Lucifer</span> <span class="w" data-w="257">era</span> <span class="w" data-w="258">el</span> <span class="w" data-w="259">malo</span> <span class="w" data-w="260">de</span> <span class="w" data-w="261">esta</span> <span class="w" data-w="262">historia</span>. <span class="w" data-w="263">Con</span> <span class="w" data-w="264">cada</span> <span class="w" data-w="265">luca</span> <span class="w" data-w="266">que</span> <span class="w" data-w="267">fabricaba</span> <span class="w" data-w="268">de</span> <span class="w" data-w="269">la</span> <span class="w" data-w="270">nada</span>, <span class="w" data-w="271">se</span> <span class="w" data-w="272">volvía</span> <span class="w" data-w="273">un</span> <span class="w" data-w="274">poco</span> <span class="w" data-w="275">más</span> <span class="w" data-w="276">dueño</span> <span class="w" data-w="277">de</span> <span class="w" data-w="278">la</span> <span class="w" data-w="279">vida</span> <span class="w" data-w="280">del</span> <span class="w" data-w="281">barrio</span>.</p>
+<p><span class="w" data-w="282">Y</span> <span class="w" data-w="283">mientras</span> <span class="w" data-w="284">tanto</span>, <span class="w" data-w="285">las</span> <span class="w" data-w="286">obras</span> <span class="w" data-w="287">seguían</span> <span class="w" data-w="288">pidiendo</span> <span class="w" data-w="289">ladrillos</span>.</p>
+<p><span class="w" data-w="290">Pero</span> <span class="w" data-w="291">solo</span> <span class="w" data-w="292">había</span> <span class="w" data-w="293">ochocientos</span> <span class="w" data-w="294">mil</span>.</p>
+<p><span class="w" data-w="295">A</span> <span class="w" data-w="296">mitad</span> <span class="w" data-w="297">de</span> <span class="w" data-w="298">camino</span>, <span class="w" data-w="299">se</span> <span class="w" data-w="300">acabaron</span>.</p>
+<p><span class="w" data-w="301">Por</span> <span class="w" data-w="302">todo</span> <span class="w" data-w="303">el</span> <span class="w" data-w="304">barrio</span> <span class="w" data-w="305">quedaron</span> <span class="w" data-w="306">obras</span> <span class="w" data-w="307">sin</span> <span class="w" data-w="308">techo</span>. <span class="w" data-w="309">Esqueletos</span> <span class="w" data-w="310">de</span> <span class="w" data-w="311">lo</span> <span class="w" data-w="312">que</span> <span class="w" data-w="313">nunca</span> <span class="w" data-w="314">debió</span> <span class="w" data-w="315">empezar</span>. <span class="w" data-w="316">La</span> <span class="w" data-w="317">fábrica</span> <span class="w" data-w="318">de</span> <span class="w" data-w="319">Jensen</span> <span class="w" data-w="320">era</span> <span class="w" data-w="321">el</span> <span class="w" data-w="322">más</span> <span class="w" data-w="323">triste</span> <span class="w" data-w="324">de</span> <span class="w" data-w="325">todos</span>.</p>
+<p><span class="w" data-w="326">Había</span> <span class="w" data-w="327">dos</span> <span class="w" data-w="328">caminos</span>.</p>
+<p><span class="w" data-w="329">Imprimir</span> <span class="w" data-w="330">más</span> <span class="w" data-w="331">lucas</span>, <span class="w" data-w="332">para</span> <span class="w" data-w="333">que</span> <span class="w" data-w="334">las</span> <span class="w" data-w="335">obras</span> <span class="w" data-w="336">siguieran</span>. <span class="w" data-w="337">Y</span> <span class="w" data-w="338">que</span> <span class="w" data-w="339">los</span> <span class="w" data-w="340">precios</span> <span class="w" data-w="341">se</span> <span class="w" data-w="342">dispararan</span>.</p>
+<p><span class="w" data-w="343">O</span> <span class="w" data-w="344">parar</span>. <span class="w" data-w="345">Y</span> <span class="w" data-w="346">que</span> <span class="w" data-w="347">todos</span> <span class="w" data-w="348">vieran</span> <span class="w" data-w="349">que</span> <span class="w" data-w="350">nunca</span> <span class="w" data-w="351">hubo</span> <span class="w" data-w="352">ladrillos</span>.</p>
+<p><span class="w" data-w="353">Kirchner</span> <span class="w" data-w="354">el</span> "<span class="w" data-w="355">Generoso</span>" <span class="w" data-w="356">siempre</span> <span class="w" data-w="357">escogió</span> <span class="w" data-w="358">imprimir</span>.</p>
+<p><span class="w" data-w="359">Parar</span> <span class="w" data-w="360">habría</span> <span class="w" data-w="361">sido</span> <span class="w" data-w="362">confesar</span> <span class="w" data-w="363">que</span> <span class="w" data-w="364">la</span> <span class="w" data-w="365">fiesta</span> <span class="w" data-w="366">era</span> <span class="w" data-w="367">mentira</span>.</p>
+<p><span class="w" data-w="368">Así</span> <span class="w" data-w="369">que</span> <span class="w" data-w="370">los</span> <span class="w" data-w="371">precios</span> <span class="w" data-w="372">subían</span> <span class="w" data-w="373">cada</span> <span class="w" data-w="374">mes</span>. <span class="w" data-w="375">Y</span> <span class="w" data-w="376">cada</span> <span class="w" data-w="377">mes</span> <span class="w" data-w="378">el</span> <span class="w" data-w="379">barrio</span> <span class="w" data-w="380">era</span> <span class="w" data-w="381">un</span> <span class="w" data-w="382">poco</span> <span class="w" data-w="383">más</span> <span class="w" data-w="384">pobre</span>, <span class="w" data-w="385">sin</span> <span class="w" data-w="386">saber</span> <span class="w" data-w="387">bien</span> <span class="w" data-w="388">por</span> <span class="w" data-w="389">qué</span>.</p>
+<p><span class="w" data-w="390">Hasta</span> <span class="w" data-w="391">el</span> <span class="w" data-w="392">número</span> <span class="w" data-w="393">de</span> <span class="w" data-w="394">la</span> <span class="w" data-w="395">alcaldía</span> <span class="w" data-w="396">dejó</span> <span class="w" data-w="397">de</span> <span class="w" data-w="398">subir</span>. <span class="w" data-w="399">La</span> <span class="w" data-w="400">fiesta</span> <span class="w" data-w="401">ya</span> <span class="w" data-w="402">no</span> <span class="w" data-w="403">alcanzaba</span> <span class="w" data-w="404">ni</span> <span class="w" data-w="405">para</span> <span class="w" data-w="406">aparentar</span>.</p>
+<p><span class="w" data-w="407">Y</span> <span class="w" data-w="408">un</span> <span class="w" data-w="409">día</span>, <span class="w" data-w="410">cansado</span>, <span class="w" data-w="411">el</span> <span class="w" data-w="412">barrio</span> <span class="w" data-w="413">eligió</span> <span class="w" data-w="414">a</span> <span class="w" data-w="415">otro</span> <span class="w" data-w="416">hombre</span>.</p>
+<p><span class="w" data-w="417">Lo</span> <span class="w" data-w="418">llamaban</span> <span class="w" data-w="419">Milei</span>, <span class="w" data-w="420">el</span> <span class="w" data-w="421">que</span> <span class="w" data-w="422">promete</span> <span class="w" data-w="423">cerrar</span> <span class="w" data-w="424">el</span> <span class="w" data-w="425">grifo</span>.</p>
+<p><span class="w" data-w="426">Pero</span> <span class="w" data-w="427">el</span> <span class="w" data-w="428">barrio</span> <span class="w" data-w="429">debía</span> <span class="w" data-w="430">saber</span> <span class="w" data-w="431">algo</span>.</p>
+<p><span class="w" data-w="432">Con</span> <span class="w" data-w="433">Kirchner</span> <span class="w" data-w="434">ya</span> <span class="w" data-w="435">había</span> <span class="w" data-w="436">habido</span> <span class="w" data-w="437">un</span> <span class="w" data-w="438">ajuste</span>. <span class="w" data-w="439">Lo</span> <span class="w" data-w="440">pagaron</span> <span class="w" data-w="441">todos</span>, <span class="w" data-w="442">cada</span> <span class="w" data-w="443">mes</span>, <span class="w" data-w="444">en</span> <span class="w" data-w="445">lo</span> <span class="w" data-w="446">que</span> <span class="w" data-w="447">sus</span> <span class="w" data-w="448">lucas</span> <span class="w" data-w="449">dejaban</span> <span class="w" data-w="450">de</span> <span class="w" data-w="451">comprar</span>.</p>
+<p><span class="w" data-w="452">Nadie</span> <span class="w" data-w="453">lo</span> <span class="w" data-w="454">votó</span>.</p>
+<p><span class="w" data-w="455">Nadie</span> <span class="w" data-w="456">lo</span> <span class="w" data-w="457">vio</span>.</p>
+<p><span class="w" data-w="458">Fue</span> <span class="w" data-w="459">un</span> <span class="w" data-w="460">ajuste</span> <span class="w" data-w="461">escondido</span>.</p>
+  </div>
+  <nav class="nav-foot">
+    <a class="prev" href="llegada-kirchner.html">← La llegada de Kirchner</a>
+    <a class="idx" href="index.html">Índice</a>
+    <a class="next" href="llegada-milei.html">La llegada de Milei →</a>
+  </nav>
+</div>
+<aside class="audio-pill" data-state="collapsed" data-duration="29:20" data-storage-key="la-crisis:caida-kirchner" aria-label="Reproductor de audio del capítulo">
+  <audio class="ap-audio" preload="metadata" src="audio/caida-kirchner.mp3"></audio>
+  <button class="ap-play" type="button" aria-label="Reproducir capítulo">
+    <svg class="ap-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    <svg class="ap-icon-pause" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+  </button>
+  <div class="ap-resume-hint" aria-hidden="true"></div>
+  <div class="ap-meta">
+    <button class="ap-btn ap-skip ap-skip-back" type="button" aria-label="Retroceder 15 segundos" title="Retroceder 15 s (J)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 6V3L6 7l5 4V8c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H3c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/>
+        <text class="skip-label" x="11" y="17" text-anchor="middle">15</text>
+      </svg>
+    </button>
+    <button class="ap-btn ap-skip ap-skip-fwd" type="button" aria-label="Avanzar 15 segundos" title="Avanzar 15 s (L)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M13 6V3l5 4-5 4V8c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z"/>
+        <text class="skip-label" x="13" y="17" text-anchor="middle">15</text>
+      </svg>
+    </button>
+    <div class="ap-track" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="ap-rail"></div>
+      <div class="ap-fill"></div>
+      <div class="ap-thumb"></div>
+    </div>
+    <div class="ap-time"><span class="ap-current">0:00</span><span class="ap-sep"> / </span><span class="ap-duration">--:--</span></div>
+    <button class="ap-btn ap-karaoke" type="button" aria-label="Resaltado palabra por palabra (toggle)" title="Karaoke (K)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 18 L8 7 L12 18 M5.5 14 L10.5 14"/>
+        <path d="M19 18 V11.5 a3 3 0 0 0 -6 0 a3 3 0 0 0 3 3 a3 3 0 0 0 3 -3"/>
+        <line class="strike" x1="3" y1="20" x2="21" y2="4"/>
+      </svg>
+    </button>
+    <button class="ap-rate" type="button" aria-label="Velocidad de reproducción" title="Velocidad">1×</button>
+    <button class="ap-close" type="button" aria-label="Minimizar reproductor" title="Minimizar (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+    </button>
+  </div>
+</aside>
+
+
+<div class="theme-switch" role="group" aria-label="Tema">
+  <button type="button" data-theme-set="oscuro">Oscuro</button>
+  <button type="button" data-theme-set="sepia">Sepia</button>
+  <button type="button" data-theme-set="claro">Claro</button>
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('[data-theme-set]');
+  function sync(){
+    var cur = localStorage.getItem('ui:theme') || 'sepia';
+    btns.forEach(function(b){ b.classList.toggle('active', b.dataset.themeSet === cur); });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.themeSet;
+      try { localStorage.setItem('ui:theme', t); } catch(e){}
+      if (t === 'oscuro') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      sync();
+    });
+  });
+  sync();
+})();
+</script>
+
+<script>
+/* AUDIO PILL controller v2 */
+(function(){
+  var pill = document.querySelector('.audio-pill');
+  if (!pill) return;
+  var a = pill.querySelector('.ap-audio');
+  var b = pill.querySelector('.ap-play');
+  var pi = pill.querySelector('.ap-icon-play');
+  var ps = pill.querySelector('.ap-icon-pause');
+  var tr = pill.querySelector('.ap-track');
+  var fi = pill.querySelector('.ap-fill');
+  var th = pill.querySelector('.ap-thumb');
+  var cu = pill.querySelector('.ap-current');
+  var du = pill.querySelector('.ap-duration');
+  var rateBtn = pill.querySelector('.ap-rate');
+  var closeBtn = pill.querySelector('.ap-close');
+  var skipBackBtn = pill.querySelector('.ap-skip-back');
+  var skipFwdBtn  = pill.querySelector('.ap-skip-fwd');
+  var karaokeBtn  = pill.querySelector('.ap-karaoke');
+  var hint        = pill.querySelector('.ap-resume-hint');
+  var STORAGE_KEY = pill.getAttribute('data-storage-key') || 'default';
+  var POS_KEY = 'audio-pill:pos:' + STORAGE_KEY;
+  var KARAOKE_KEY = 'audio-pill:karaoke';
+  var RATES = [1, 1.25, 1.5, 0.8];
+  var rateIdx = 0, lastSaveAt = 0;
+  function fmt(t){ if(!isFinite(t)) return '0:00'; var m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+(s<10?'0':'')+s; }
+  function expand(){ pill.setAttribute('data-state','expanded'); }
+  function collapse(){ pill.setAttribute('data-state','collapsed'); }
+  function setPlayIcon(playing){
+    if (playing) { pi.style.display='none'; ps.style.display=''; b.setAttribute('aria-label','Pausar'); }
+    else         { pi.style.display=''; ps.style.display='none'; b.setAttribute('aria-label','Reproducir'); }
+  }
+  function safePlay(){
+    var p = a.play();
+    if (p && typeof p.catch === 'function') p.catch(function(){});
+  }
+  function savePos(){
+    if (!a.duration || !isFinite(a.duration)) return;
+    var t = a.currentTime;
+    if (t > a.duration - 8) { try { localStorage.removeItem(POS_KEY); } catch(e){} return; }
+    if (t < 3) return;
+    try { localStorage.setItem(POS_KEY, String(Math.floor(t))); } catch(e){}
+  }
+  function loadPos(){
+    try { var v = localStorage.getItem(POS_KEY); var t = parseFloat(v); return isFinite(t) && t > 0 ? t : 0; }
+    catch(e){ return 0; }
+  }
+  function showResumeHint(s){
+    if (!hint) return;
+    hint.textContent = '↻ ' + fmt(s);
+    hint.classList.add('show');
+    setTimeout(function(){ hint.classList.remove('show'); }, 2200);
+  }
+  // Los tiempos mostrados (elapsed y total) se escalan por playbackRate:
+  // a 1.5× un cap de 29:32 aparece como 19:41 y el elapsed avanza en
+  // segundos de escucha real; así cuadran con el reloj del oyente.
+  function updateTimes(){
+    var r = a.playbackRate || 1;
+    if (isFinite(a.duration)) {
+      pill.setAttribute('data-duration', fmt(a.duration / r));
+      if (du) du.textContent = fmt(a.duration / r);
+    }
+    cu.textContent = fmt(a.currentTime / r);
+  }
+  a.addEventListener('loadedmetadata', function(){
+    updateTimes();
+    var saved = loadPos();
+    if (saved > 0 && saved < a.duration - 8) {
+      a.currentTime = saved;
+      showResumeHint(saved);
+    }
+  });
+  a.addEventListener('timeupdate', function(){
+    var pct = a.duration ? (a.currentTime/a.duration)*100 : 0;
+    fi.style.width = pct+'%'; th.style.left = pct+'%';
+    cu.textContent = fmt(a.currentTime / (a.playbackRate || 1));
+    tr.setAttribute('aria-valuenow', Math.round(pct));
+    if (!a.paused) {
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+      if (now - lastSaveAt > 3000) { savePos(); lastSaveAt = now; }
+    }
+  });
+  a.addEventListener('ratechange', updateTimes);
+  a.addEventListener('pause', function(){ savePos(); });
+  window.addEventListener('beforeunload', savePos);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) savePos(); });
+  a.addEventListener('play',  function(){ pill.classList.add('playing'); setPlayIcon(true); expand(); });
+  a.addEventListener('pause', function(){ pill.classList.remove('playing'); setPlayIcon(false); });
+  a.addEventListener('ended', function(){ pill.classList.remove('playing'); setPlayIcon(false); try { localStorage.removeItem(POS_KEY); } catch(e){} });
+  b.addEventListener('click', function(e){ e.stopPropagation(); if (a.paused) safePlay(); else a.pause(); });
+  closeBtn.addEventListener('click', function(e){ e.stopPropagation(); a.pause(); collapse(); });
+  rateBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    rateIdx = (rateIdx+1) % RATES.length;
+    var r = RATES[rateIdx];
+    a.playbackRate = r;
+    rateBtn.textContent = (r % 1 === 0 ? r.toFixed(0) : r) + '×';
+    rateBtn.classList.toggle('active', r !== 1);
+    rateBtn.setAttribute('aria-label', 'Velocidad: ' + rateBtn.textContent + '. Tocar para cambiar.');
+  });
+  function skip(secs){ if (!a.duration) return; a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + secs)); }
+  if (skipBackBtn) skipBackBtn.addEventListener('click', function(e){ e.stopPropagation(); skip(-15); });
+  if (skipFwdBtn)  skipFwdBtn.addEventListener('click',  function(e){ e.stopPropagation(); skip(+15); });
+  function applyKaraokePref(){
+    var off = false;
+    try { off = localStorage.getItem(KARAOKE_KEY) === 'off'; } catch(e){}
+    document.body.classList.toggle('karaoke-off', off);
+    if (karaokeBtn) {
+      karaokeBtn.classList.toggle('active', !off);
+      karaokeBtn.setAttribute('aria-pressed', String(!off));
+      karaokeBtn.setAttribute('aria-label', off ? 'Activar resaltado palabra por palabra' : 'Desactivar resaltado palabra por palabra');
+    }
+  }
+  applyKaraokePref();
+  if (karaokeBtn) karaokeBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var current = document.body.classList.contains('karaoke-off');
+    try { localStorage.setItem(KARAOKE_KEY, current ? 'on' : 'off'); } catch(e){}
+    applyKaraokePref();
+  });
+  (function(){
+    var dragging = false, wasPlaying = false;
+    function seekAt(clientX){
+      if (!a.duration) return;
+      var r = tr.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      a.currentTime = pct * a.duration;
+    }
+    function onDown(e){
+      if (!a.duration) return;
+      dragging = true;
+      wasPlaying = !a.paused;
+      if (wasPlaying) a.pause();
+      tr.classList.add('dragging');
+      var x = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+      seekAt(x);
+      e.preventDefault();
+    }
+    function onMove(e){
+      if (!dragging) return;
+      var x = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+      seekAt(x);
+      e.preventDefault();
+    }
+    function onUp(){
+      if (!dragging) return;
+      dragging = false;
+      tr.classList.remove('dragging');
+      if (wasPlaying) { var p = a.play(); if (p && typeof p.catch === 'function') p.catch(function(){}); }
+    }
+    tr.addEventListener('mousedown', onDown);
+    tr.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+    window.addEventListener('touchcancel', onUp);
+  })();
+  tr.addEventListener('keydown', function(e){
+    if (!a.duration) return;
+    if      (e.key==='ArrowRight'){ a.currentTime = Math.min(a.duration, a.currentTime+5); e.preventDefault(); }
+    else if (e.key==='ArrowLeft') { a.currentTime = Math.max(0, a.currentTime-5);          e.preventDefault(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.target && e.target.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === ' ' && !(/^(BUTTON|A)$/.test(e.target.tagName))) {
+      if (!pill.contains(document.activeElement)) return;
+      e.preventDefault();
+      if (a.paused) safePlay(); else a.pause();
+    } else if (k === 'j') { skip(-15); e.preventDefault(); }
+      else if (k === 'l') { skip(+15); e.preventDefault(); }
+      else if (k === 'k' && karaokeBtn) { karaokeBtn.click(); e.preventDefault(); }
+      else if (e.key === 'Escape' && pill.getAttribute('data-state') === 'expanded') { a.pause(); collapse(); }
+  });
+})();
+</script>
+<script>
+/* Karaoke v2: carga alignment y resalta palabra + puntuación. Respeta body.karaoke-off. */
+(function(){
+  var ALIGN_URL = 'audio/caida-kirchner.alignment.json';
+  var audio = document.querySelector('.ap-audio');
+  if (!audio) return;
+  var words = null, wordEls = [], glueEls = [], lastIdx = -1, lastScrollAt = 0;
+  document.querySelectorAll('.w').forEach(function(el){
+    var i = parseInt(el.getAttribute('data-w'), 10);
+    if (!isNaN(i)) wordEls[i] = el;
+  });
+  try {
+    var allW = document.querySelectorAll('.w');
+    var rootEls = [];
+    allW.forEach(function(w){
+      var p = w.parentNode;
+      while (p && p !== document.body && !/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE)$/.test(p.tagName)) p = p.parentNode;
+      if (p && rootEls.indexOf(p) < 0) rootEls.push(p);
+    });
+    rootEls.forEach(function(root){
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null);
+      var seq = [], n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeType === 3) { if (n.textContent) seq.push(n); }
+        else if (n.nodeType === 1 && n.classList && n.classList.contains('w')) seq.push(n);
+      }
+      var currentIdx = -1;
+      seq.forEach(function(node){
+        if (node.nodeType === 1) {
+          var i = parseInt(node.getAttribute('data-w'), 10);
+          if (!isNaN(i)) currentIdx = i;
+        } else if (node.nodeType === 3 && currentIdx >= 0 && node.parentNode) {
+          var g = document.createElement('span');
+          g.className = 'g';
+          g.textContent = node.textContent;
+          node.parentNode.replaceChild(g, node);
+          if (!glueEls[currentIdx]) glueEls[currentIdx] = [];
+          glueEls[currentIdx].push(g);
+        }
+      });
+    });
+  } catch (err) { /* el karaoke base sigue funcionando sin glue */ }
+  fetch(ALIGN_URL)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if (!data || !data.words) return;
+      words = data.words;
+      audio.addEventListener('timeupdate', tick);
+      audio.addEventListener('seeked', function(){ resetState(); tick(); });
+    })
+    .catch(function(){});
+  function findIdx(t){
+    if (!words || !words.length) return -1;
+    var lo = 0, hi = words.length - 1, ans = -1;
+    while (lo <= hi) { var mid = (lo + hi) >> 1; if (words[mid].s <= t) { ans = mid; lo = mid + 1; } else { hi = mid - 1; } }
+    return ans;
+  }
+  function setGlue(i, add){
+    var arr = glueEls[i]; if (!arr) return;
+    for (var k = 0; k < arr.length; k++) arr[k].classList[add ? 'add' : 'remove']('leida');
+  }
+  function resetState(){
+    for (var k = 0; k < wordEls.length; k++) {
+      if (wordEls[k]) wordEls[k].classList.remove('activa','leida');
+      setGlue(k, false);
+    }
+    lastIdx = -1;
+  }
+  function tick(){
+    if (!words) return;
+    var idx = findIdx(audio.currentTime);
+    if (idx === lastIdx) return;
+    if (idx < lastIdx) {
+      for (var i = idx + 1; i <= lastIdx; i++) {
+        if (wordEls[i]) wordEls[i].classList.remove('leida','activa');
+        setGlue(i, false);
+      }
+    } else {
+      for (var j = Math.max(0, lastIdx); j < idx; j++) {
+        if (wordEls[j]) { wordEls[j].classList.remove('activa'); wordEls[j].classList.add('leida'); }
+        setGlue(j, true);
+      }
+    }
+    if (idx >= 0 && wordEls[idx]) {
+      wordEls[idx].classList.remove('leida');
+      wordEls[idx].classList.add('activa');
+      var rect = wordEls[idx].getBoundingClientRect();
+      var vh = window.innerHeight;
+      if (rect.top < vh*0.22 || rect.bottom > vh*0.72) {
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+        if (now - lastScrollAt > 600) {
+          wordEls[idx].scrollIntoView({behavior:'smooth', block:'center'});
+          lastScrollAt = now;
+        }
+      }
+    }
+    lastIdx = idx;
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var wEl = (t && t.closest) ? t.closest('.w') : null;
+    if (!wEl) return;
+    var i = parseInt(wEl.getAttribute('data-w'), 10);
+    if (isNaN(i) || !words || !words[i]) return;
+    audio.currentTime = words[i].s;
+    if (audio.paused) { var p = audio.play(); if (p && typeof p.catch === 'function') p.catch(function(){}); }
+  });
+})();
+</script>
+</body>
+</html>
