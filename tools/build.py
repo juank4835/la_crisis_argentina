@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 SOURCE_MD = Path("/Users/juank4835/Downloads/Crisis argentina.md")
+NARRATED_MD = Path("/Users/juank4835/Downloads/bodega-narrada.md")
 OUT = Path(__file__).resolve().parent.parent
 
 BOOK_TITLE = "La bodega de ladrillos"
@@ -19,7 +20,7 @@ BOOK_AUTHOR = "Juan Camilo · 17-dic-2026"
 
 # Slug -> (num, título corto para índice/nav)
 CHAPTERS = [
-    ("barrio-sin-dinero",   1, "Un barrio sin dinero, solo ladrillos"),
+    ("barrio-sin-dinero",   1, "El barrio de los ladrillos"),
     ("billetes-honestos",   2, "Los billetes honestos"),
     ("llegada-de-lucifer",  3, "La llegada de Lucifer"),
     ("alcalde-kirchner",    4, "Lucifer le presta al alcalde Kirchner"),
@@ -27,8 +28,16 @@ CHAPTERS = [
     ("miedo-vuelva-lucifer", 6, "El miedo a que vuelva Lucifer"),
 ]
 
+# Capítulos cuyo texto proviene de la versión narrada (bodega-narrada.md)
+# en vez de Crisis argentina.md. El resto usa la fuente original.
+NARRATED_CAPS = {1}
+
+# Prólogo: página especial antes del cap 1, texto siempre narrado.
+PROLOGO_SLUG = "prologo"
+PROLOGO_TITLE = "Prólogo"
+
 # Solo este set de slugs tiene narración
-CHAPTERS_WITH_AUDIO = {"barrio-sin-dinero", "billetes-honestos", "llegada-de-lucifer"}
+CHAPTERS_WITH_AUDIO = {"prologo", "barrio-sin-dinero", "billetes-honestos", "llegada-de-lucifer"}
 
 PILL_DIR = Path(__file__).resolve().parent / "audio_pill"
 
@@ -575,11 +584,21 @@ def page_html(title, body_html, modal_html="", audio=None):
 """
 
 
-def build_chapter(slug, num, short_title, blocks, prev_info, next_info):
-    """prev_info / next_info son None o (href, label)."""
+def build_chapter(slug, num, short_title, blocks, prev_info, next_info,
+                  eyebrow=None, current_num=None):
+    """prev_info / next_info son None o (href, label).
+
+    eyebrow: texto del chapter-eyebrow; por defecto «La bodega de ladrillos · Capítulo N».
+    current_num: cap resaltado en el modal de leyenda; None para no resaltar.
+    """
     # El primer párrafo queda con drop cap
     prose = render_blocks(blocks, first_lead=True)
-    full_title = f"Capítulo {num}: {short_title}"
+    if num is None:
+        full_title = short_title
+        eyebrow_text = eyebrow or BOOK_TITLE
+    else:
+        full_title = f"Capítulo {num}: {short_title}"
+        eyebrow_text = eyebrow or f"La bodega de ladrillos · Capítulo {num}"
 
     prev_html = (
         f'<a class="prev" href="{prev_info[0]}">← {esc(prev_info[1])}</a>'
@@ -591,7 +610,7 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info):
     )
 
     body = f"""<div class="page">
-  <div class="chapter-eyebrow">La bodega de ladrillos · Capítulo {num}</div>
+  <div class="chapter-eyebrow">{esc(eyebrow_text)}</div>
   <h1 class="chapter-title">{esc(short_title)}</h1>
   <div class="ornament">• • •</div>
   <div class="prose">
@@ -604,7 +623,7 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info):
   </nav>
 </div>"""
 
-    modal = build_glossary_modal_html(current_num=num)
+    modal = build_glossary_modal_html(current_num=current_num if current_num is not None else num)
     audio = audio_assets(slug)
     return page_html(f"{full_title} — {BOOK_TITLE}", body, modal, audio=audio)
 
@@ -628,6 +647,15 @@ def build_index():
             f'</div>'
         )
     cap_html = "\n".join(rows)
+    prologo_html = (
+        f'<section class="bloque">'
+        f'  <div class="bloque-tit">Antes de empezar</div>'
+        f'  <div class="cap">'
+        f'    <span class="num">·</span>'
+        f'    <a class="titulo" href="{PROLOGO_SLUG}.html">{esc(PROLOGO_TITLE)}</a>'
+        f'  </div>'
+        f'</section>'
+    )
 
     body = f"""<div class="page">
   <header class="cover">
@@ -638,6 +666,8 @@ def build_index():
   </header>
   <div class="ornament">• • •</div>
   <p class="intro">{INTRO_PARA}</p>
+
+  {prologo_html}
 
   <section class="bloque">
     <div class="bloque-tit">Capítulos</div>
@@ -693,10 +723,49 @@ def split_chapters(md: str):
     return parts
 
 
+def split_narrated(md: str):
+    """Extrae del MD narrado el Prólogo, los capítulos numerados y el Epílogo.
+
+    Devuelve dict con claves:
+      "prologo"    → cuerpo del Prólogo
+      1, 2, 3, ... → cuerpo de cada capítulo numerado
+      "epilogo"    → cuerpo del Epílogo
+    """
+    out = {}
+    # Secciones delimitadas por '## <nombre>' hasta la siguiente '## ' o fin.
+    pattern = re.compile(r"^##\s+([^\n]+)\n(.*?)(?=^##\s+|\Z)",
+                         re.DOTALL | re.MULTILINE)
+    for m in pattern.finditer(md):
+        head = m.group(1).strip()
+        body = m.group(2).strip()
+        low = head.lower()
+        if low.startswith("prólogo") or low.startswith("prologo"):
+            out["prologo"] = body
+        elif low.startswith("epílogo") or low.startswith("epilogo"):
+            out["epilogo"] = body
+        else:
+            mnum = re.match(r"cap[íi]tulo\s+(\d+)", low)
+            if mnum:
+                out[int(mnum.group(1))] = body
+    return out
+
+
 def main():
     md = SOURCE_MD.read_text(encoding="utf-8")
     bodies = split_chapters(md)
     assert set(bodies.keys()) == {1, 2, 3, 4, 5, 6}, f"faltan capítulos: tengo {sorted(bodies.keys())}"
+
+    # Fuente narrada (Prólogo + versión narrada de ciertos capítulos)
+    narrated = {}
+    if NARRATED_MD.exists():
+        narrated = split_narrated(NARRATED_MD.read_text(encoding="utf-8"))
+
+    # Para capítulos listados en NARRATED_CAPS, el cuerpo viene del MD narrado.
+    for num in NARRATED_CAPS:
+        if num in narrated:
+            bodies[num] = narrated[num]
+        else:
+            print(f"AVISO: cap {num} marcado como narrado pero no está en {NARRATED_MD}")
 
     # Pasada 1: parse cada capítulo, extraer leyenda (puebla GLOSSARY)
     chapter_blocks = {}
@@ -705,6 +774,11 @@ def main():
         blocks = extract_and_strip_leyenda(blocks, num, title)
         chapter_blocks[num] = blocks
 
+    # Prólogo
+    prologo_blocks = None
+    if "prologo" in narrated:
+        prologo_blocks = md_to_blocks(narrated["prologo"])
+
     print(f"Leyenda recolectada: {len(GLOSSARY)} capítulos con términos, "
           f"{sum(len(p) for _,_,p in GLOSSARY)} términos en total")
 
@@ -712,8 +786,24 @@ def main():
     (OUT / "index.html").write_text(build_index(), encoding="utf-8")
     print("index.html generado")
 
+    # Prólogo (si existe en el MD narrado)
+    if prologo_blocks is not None:
+        # Siguiente = cap 1
+        nxt_prologo = (f"{CHAPTERS[0][0]}.html", CHAPTERS[0][2])
+        prologo_page = build_chapter(
+            PROLOGO_SLUG, None, PROLOGO_TITLE, prologo_blocks,
+            prev_info=None, next_info=nxt_prologo,
+            eyebrow="La bodega de ladrillos · Prólogo",
+            current_num=None,
+        )
+        (OUT / f"{PROLOGO_SLUG}.html").write_text(prologo_page, encoding="utf-8")
+        print(f"{PROLOGO_SLUG}.html generado")
+
     for i, (slug, num, title) in enumerate(CHAPTERS):
-        prev = None if i == 0 else (f"{CHAPTERS[i-1][0]}.html", CHAPTERS[i-1][2])
+        if i == 0:
+            prev = (f"{PROLOGO_SLUG}.html", PROLOGO_TITLE) if prologo_blocks is not None else None
+        else:
+            prev = (f"{CHAPTERS[i-1][0]}.html", CHAPTERS[i-1][2])
         nxt  = None if i == len(CHAPTERS) - 1 else (f"{CHAPTERS[i+1][0]}.html", CHAPTERS[i+1][2])
         page = build_chapter(slug, num, title, chapter_blocks[num], prev, nxt)
         (OUT / f"{slug}.html").write_text(page, encoding="utf-8")
