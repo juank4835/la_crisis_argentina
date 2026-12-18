@@ -217,38 +217,276 @@ body.has-audio .theme-switch { bottom: calc(16px + 68px); }
 body.karaoke-off .prose .w { cursor: text; }
 body.karaoke-off .prose .w.leida,
 body.karaoke-off .prose .w.activa { color: inherit; background-color: transparent; opacity: 1; padding: 0; }
+
+/* AUDIO PILL v2 — flotante, colapsa/expande, con skip + toggle karaoke + memoria */
+.audio-pill { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 100; display: flex; align-items: center; background: rgba(38,38,38,0.92); border: 1px solid var(--rule); border-radius: 28px; box-shadow: 0 12px 36px -14px rgba(0,0,0,0.75), 0 2px 8px -2px rgba(0,0,0,0.25); font-family: var(--font-body); height: 48px; padding: 4px; overflow: hidden; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); transition: width 0.32s cubic-bezier(0.4,0,0.2,1), background 0.2s, box-shadow 0.2s; width: 56px; }
+.audio-pill[data-state="expanded"] { width: min(460px, calc(100vw - 2.5rem)); }
+.audio-pill:hover { box-shadow: 0 16px 40px -12px rgba(0,0,0,0.85), 0 4px 10px -2px rgba(0,0,0,0.3); }
+.ap-play { flex: 0 0 40px; height: 40px; border-radius: 50%; border: none; background: var(--verde); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, transform 0.1s; }
+.ap-play:hover { background: #d96a14; transform: scale(1.04); }
+.ap-play:active { transform: scale(0.96); }
+.ap-play:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+.ap-play svg { width: 16px; height: 16px; fill: currentColor; pointer-events: none; }
+.ap-icon-play { margin-left: 2px; }
+.ap-meta { display: flex; align-items: center; gap: 0.35rem; margin-left: 0.4rem; margin-right: 0.2rem; flex: 1; min-width: 0; opacity: 0; transform: translateX(-4px); transition: opacity 0.18s 0.08s, transform 0.28s cubic-bezier(0.4,0,0.2,1); }
+.audio-pill[data-state="expanded"] .ap-meta { opacity: 1; transform: translateX(0); }
+.audio-pill[data-state="collapsed"] .ap-meta { pointer-events: none; }
+.ap-btn { flex: 0 0 28px; height: 28px; border-radius: 50%; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, color 0.2s; }
+.ap-btn:hover { background: var(--rule); color: var(--ink); }
+.ap-btn:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-btn svg { width: 14px; height: 14px; pointer-events: none; }
+.ap-btn.active { color: var(--verde); }
+.ap-skip svg { fill: currentColor; stroke: none; }
+.ap-skip .skip-label { font: 600 7px/1 ui-monospace, monospace; fill: currentColor; }
+.ap-karaoke svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ap-karaoke .strike { display: none; }
+body.karaoke-off .ap-karaoke .strike { display: block; }
+.ap-track { flex: 1; min-width: 40px; height: 24px; position: relative; cursor: pointer; }
+.ap-rail { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: var(--rule); transform: translateY(-50%); border-radius: 1px; }
+.ap-fill { position: absolute; top: 50%; left: 0; height: 2px; width: 0; background: var(--verde); transform: translateY(-50%); border-radius: 1px; transition: width 0.1s linear; }
+.ap-thumb { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--verde); transform: translate(-50%,-50%); opacity: 0; transition: opacity 0.2s; }
+.audio-pill:hover .ap-thumb, .ap-track:focus-visible .ap-thumb, .ap-track.dragging .ap-thumb { opacity: 1; transform: translate(-50%,-50%) scale(1.3); }
+.ap-time { font-size: 0.78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; white-space: nowrap; min-width: 78px; text-align: right; } .ap-duration { color: var(--ink-soft); opacity: 0.75; } .ap-sep { color: var(--ink-soft); opacity: 0.6; padding: 0 0.05em; }
+.audio-pill.playing .ap-time { color: var(--verde); }
+.ap-rate { flex: 0 0 auto; background: transparent; border: 1px solid var(--rule); color: var(--ink-soft); border-radius: 12px; height: 24px; padding: 0 8px; font-size: 0.7rem; font-family: inherit; cursor: pointer; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.ap-rate:hover { color: var(--ink); border-color: var(--ink-soft); }
+.ap-rate:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-rate.active { color: var(--verde); border-color: var(--verde); }
+.ap-close { flex: 0 0 26px; height: 26px; border-radius: 50%; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background 0.2s, color 0.2s; }
+.ap-close:hover { background: var(--rule); color: var(--ink); }
+.ap-close:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ap-close svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.audio-pill[data-state="collapsed"]::after { content: attr(data-duration); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: var(--surface); border: 1px solid var(--rule); color: var(--ink-soft); padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.72rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.audio-pill[data-state="collapsed"]:hover::after, .audio-pill[data-state="collapsed"]:focus-within::after { opacity: 1; }
+.ap-resume-hint { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: var(--surface); border: 1px solid var(--verde); color: var(--verde); padding: 0.3rem 0.7rem; border-radius: 12px; font-size: 0.72rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.ap-resume-hint.show { opacity: 1; }
+@media (max-width: 640px) {
+  .audio-pill { right: 0.85rem; bottom: 0.85rem; }
+  .audio-pill[data-state="expanded"] { left: 0.85rem; right: 0.85rem; width: auto; }
+  .audio-pill[data-state="collapsed"]::after { display: none; }
+  .ap-karaoke { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audio-pill, .ap-fill, .ap-play, .ap-meta { transition: none; }
+}
+
+/* ===== usabilidad-v1 ===== */
+:root[data-theme="sepia"]{ --bg:#f3ead6; --surface:#e9dcc0; --ink:#2f2718; --ink-soft:#6e6048; --rule:#d6c9ab; }
+:root[data-theme="claro"]{ --bg:#fbf9f5; --surface:#eeeae3; --ink:#1a1916; --ink-soft:#5d584f; --rule:#e2ddd3; }
+:root[data-theme="sepia"] body::before,
+:root[data-theme="claro"] body::before{ opacity:.5; }
+
+.read-progress{ position:fixed; top:0; left:0; height:3px; width:100%; background:transparent; z-index:300; pointer-events:none; }
+.read-progress > i{ display:block; height:100%; width:0; background:var(--verde); transition:width .08s linear; }
+
+.ui-settings{ position:fixed; top:14px; right:14px; z-index:260; font-family:var(--font-body); }
+.ui-gear{ width:42px; height:42px; border-radius:50%; border:1px solid var(--rule); background:var(--surface); color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px -6px rgba(0,0,0,.5); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.ui-gear:hover{ color:var(--ink); }
+.ui-gear svg{ width:20px; height:20px; }
+.ui-panel{ position:absolute; top:50px; right:0; width:214px; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px; box-shadow:0 12px 32px -8px rgba(0,0,0,.55); display:none; }
+.ui-panel.open{ display:block; }
+.ui-panel h4{ font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .55rem; font-weight:400; }
+.ui-row{ display:flex; gap:6px; margin-bottom:13px; }
+.ui-row:last-child{ margin-bottom:0; }
+.ui-row button{ flex:1; padding:.5rem .2rem; border:1px solid var(--rule); background:transparent; color:var(--ink-soft); border-radius:8px; cursor:pointer; font-family:var(--font-body); font-size:.9rem; line-height:1; }
+.ui-row button.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+.chapter-meta{ font-family:var(--font-body); font-size:.82rem; color:var(--ink-soft); letter-spacing:.02em; margin-top:.6rem; }
+
+.resume-read{ position:fixed; left:16px; bottom:18px; z-index:240; background:var(--surface); color:var(--ink); border:1px solid var(--rule); border-radius:22px; padding:.55rem .95rem; font-family:var(--font-body); font-size:.86rem; cursor:pointer; box-shadow:0 6px 20px -6px rgba(0,0,0,.5); display:none; }
+.resume-read.show{ display:inline-flex; align-items:center; gap:.4rem; }
+
+.next-card{ position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(10px); z-index:250; background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:1rem 1.2rem; box-shadow:0 16px 40px -10px rgba(0,0,0,.6); font-family:var(--font-body); text-align:center; max-width:88vw; opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; }
+.next-card.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+.next-card .nc-label{ font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); }
+.next-card .nc-title{ font-size:1.05rem; color:var(--ink); margin:.3rem 0 .85rem; }
+.next-card .nc-actions{ display:flex; gap:.5rem; justify-content:center; }
+.next-card button, .next-card a{ border:1px solid var(--rule); background:transparent; color:var(--ink); border-radius:20px; padding:.45rem 1rem; font-family:var(--font-body); font-size:.9rem; cursor:pointer; text-decoration:none; }
+.next-card .nc-go{ background:var(--verde); border-color:var(--verde); color:#fff; }
+
+.skip-link{ position:absolute; left:-999px; top:0; z-index:400; background:var(--verde); color:#fff; padding:.6rem 1rem; border-radius:0 0 8px 0; font-family:var(--font-body); }
+.skip-link:focus{ left:0; }
+
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus-visible{ outline:2px solid var(--verde); outline-offset:2px; border-radius:3px; }
+.audio-pill .ap-play{ min-width:44px; min-height:44px; }
+@media (max-width:640px){ .ui-settings{ top:10px; right:10px; } .resume-read{ bottom:14px; } }
+
+/* hl-colors-v2 */
+:root{
+  --hl-color-a: rgba(255,238,0,0.95);   /* amarillo · importante */
+  --hl-color-n: rgba(255,150,40,0.95);  /* naranja  · cita/dato */
+  --hl-color-v: rgba(120,210,120,0.95); /* verde    · me convence */
+  --hl-color-c: rgba(255,128,128,0.95); /* coral    · dudo/revisar */
+}
+:root[data-theme="sepia"]{
+  --hl-color-a: rgba(212,160,0,0.9);
+  --hl-color-n: rgba(208,110,30,0.9);
+  --hl-color-v: rgba(80,150,80,0.9);
+  --hl-color-c: rgba(200,80,80,0.9);
+}
+:root[data-theme="claro"]{
+  --hl-color-a: rgba(218,160,0,0.95);
+  --hl-color-n: rgba(214,108,28,0.95);
+  --hl-color-v: rgba(64,140,64,0.95);
+  --hl-color-c: rgba(204,72,72,0.95);
+}
+.hl[data-c="a"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-a) !important; }
+.hl[data-c="n"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-n) !important; }
+.hl[data-c="v"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-v) !important; }
+.hl[data-c="c"]{ box-shadow: inset 0 -1.5px 0 var(--hl-color-c) !important; }
+.hl[data-c="a"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-a) !important; }
+.hl[data-c="n"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-n) !important; }
+.hl[data-c="v"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-v) !important; }
+.hl[data-c="c"]:hover{ box-shadow: inset 0 -2.5px 0 var(--hl-color-c) !important; }
+
+.hl-swatch{
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: transparent; cursor: pointer; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 0 2px;
+  position: relative;
+}
+.hl-swatch::after{
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--sw-color);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+}
+.hl-swatch[data-c="a"]{ --sw-color: var(--hl-color-a); }
+.hl-swatch[data-c="n"]{ --sw-color: var(--hl-color-n); }
+.hl-swatch[data-c="v"]{ --sw-color: var(--hl-color-v); }
+.hl-swatch[data-c="c"]{ --sw-color: var(--hl-color-c); }
+.hl-swatch:hover{ border-color: var(--rule); }
+.hl-swatch.current{ border-color: var(--ink); }
+.hl-toolbar .hl-divider{ display:inline-block; width:1px; height:18px; background: var(--rule); margin: 0 4px; vertical-align: middle; }
+
+/* En móvil la barra se ancla al fondo (lejos del menú nativo del SO),
+   más grande para tocar bien con el dedo. En desktop sigue contextual. */
+@media (max-width: 640px) {
+  .hl-toolbar {
+    position: fixed !important;
+    left: 16px !important; right: 16px !important;
+    top: auto !important; bottom: 84px !important;
+    max-width: none;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 20px 44px -10px rgba(0,0,0,0.75);
+    text-align: center;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .hl-swatch{ width: 38px; height: 38px; margin: 0 4px; }
+  .hl-swatch::after{ width: 22px; height: 22px; }
+  .hl-toolbar .hl-btn{ padding: 0.62rem 1rem; font-size: 0.92rem; }
+  .hl-toolbar .hl-divider{ height: 22px; margin: 0 6px; }
+}
+
+/* pill-polish-v1 */
+:root[data-theme="sepia"] .audio-pill,
+:root[data-theme="claro"] .audio-pill {
+  background: var(--surface);
+  border-color: var(--rule);
+  box-shadow:
+    0 14px 32px -14px rgba(80, 60, 30, 0.32),
+    0 4px 10px -2px rgba(80, 60, 30, 0.12),
+    0 0 0 3px rgba(255, 122, 24, 0.06);
+}
+:root[data-theme="sepia"] .audio-pill:hover,
+:root[data-theme="claro"] .audio-pill:hover {
+  box-shadow:
+    0 18px 40px -12px rgba(80, 60, 30, 0.42),
+    0 6px 14px -2px rgba(80, 60, 30, 0.18),
+    0 0 0 4px rgba(255, 122, 24, 0.10);
+}
+:root[data-theme="sepia"] .audio-pill .ap-play,
+:root[data-theme="claro"] .audio-pill .ap-play {
+  box-shadow:
+    0 4px 12px -2px rgba(255, 122, 24, 0.55),
+    0 2px 4px -1px rgba(0, 0, 0, 0.15);
+}
+:root[data-theme="sepia"] .audio-pill .ap-play:hover,
+:root[data-theme="claro"] .audio-pill .ap-play:hover {
+  box-shadow:
+    0 6px 16px -2px rgba(255, 122, 24, 0.7),
+    0 3px 6px -1px rgba(0, 0, 0, 0.2);
+}
+/* En claro/sepia, el texto del rate y los iconos secundarios necesitan tomar
+   los colores del tema (algunos estaban hardcoded a tono oscuro). */
+:root[data-theme="sepia"] .audio-pill .ap-rate,
+:root[data-theme="claro"] .audio-pill .ap-rate { color: var(--ink-soft); border-color: var(--rule); }
+:root[data-theme="sepia"] .audio-pill .ap-rate:hover,
+:root[data-theme="claro"] .audio-pill .ap-rate:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+/* Pequeño realce permanente del play en oscuro también, para que el botón
+   principal sienta más «vivo» en cualquier tema (cambio sutil). */
+.audio-pill .ap-play {
+  box-shadow: 0 3px 10px -2px rgba(255, 122, 24, 0.35);
+}
+.audio-pill .ap-play:hover {
+  box-shadow: 0 5px 14px -2px rgba(255, 122, 24, 0.5);
+}
+
+/* ===== Citas en bloque — alineadas a la izquierda, filete fino gris ===== */
+.prose .pull-quote {
+  margin: 2.4rem 0; padding: 0.3rem 0 0.3rem 1.5rem;
+  border-left: 2px solid var(--rule);
+}
+.prose .pull-quote p {
+  font-size: 1.06rem; font-style: italic; line-height: 1.7; color: var(--ink); margin: 0 0 0.7rem;
+}
+.prose .pull-quote cite {
+  display: block; font-style: italic; font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft);
+}
+
+/* ===== Ajás (feature de edición — invisible por defecto) =====
+   Un párrafo marcado como <p class="aja"> es donde vive el "clic" conceptual
+   del capítulo. Cuando el interruptor del índice está apagado (sin atributo
+   data-ajas en el html), no hay ninguna regla aplicada: el párrafo se ve
+   exactamente igual que cualquier otro. Cuando se prende, recibe un filete
+   sutil a la izquierda y un fondo levísimo del color de acento del libro.
+   El texto no cambia de tamaño ni de posición —solo cobra contorno—. */
+[data-ajas="on"] .prose .aja {
+  border-left: 2px solid var(--verde);
+  background: rgba(255, 122, 24, 0.06);
+  padding: 0.4rem 1rem 0.4rem 1.1rem;
+  margin-left: -1.1rem;
+  margin-right: -1rem;
+  border-radius: 2px 6px 6px 2px;
+}
 </style>
 </head>
-<body>
+<body class="has-audio">
 <div class="page">
   <div class="chapter-eyebrow">La bodega de ladrillos · Capítulo 2</div>
-  <h1 class="chapter-title">Los billetes honestos</h1>
+  <h1 class="chapter-title"><span class="w" data-w="0">Los</span> <span class="w" data-w="1">billetes</span> <span class="w" data-w="2">honestos</span></h1>
   <div class="ornament">• • •</div>
   <div class="prose">
-<p class="lead">Andar cargando ladrillos para pagar el mercado es un lío. Entonces don Fortunato inventa algo: por cada ladrillo que usted deja, le entrega un papel que dice "vale un ladrillo". Un recibo. En el barrio lo empiezan a llamar el <strong>billete Fortunato</strong>.</p>
-<p>La gente empieza a pagar con recibos. El panadero los recibe porque sabe que, si quiere, va donde don Fortunato y le entregan su ladrillo. Ese recibo ya es dinero.</p>
-<p>Y ojo, porque aquí hay dos tratos distintos, y es muy importante no confundirlos:</p>
+<p class="lead"><span class="w" data-w="3">Andar</span> <span class="w" data-w="4">cargando</span> <span class="w" data-w="5">ladrillos</span> <span class="w" data-w="6">para</span> <span class="w" data-w="7">pagar</span> <span class="w" data-w="8">el</span> <span class="w" data-w="9">mercado</span> <span class="w" data-w="10">es</span> <span class="w" data-w="11">un</span> <span class="w" data-w="12">lío</span>. <span class="w" data-w="13">Entonces</span> <span class="w" data-w="14">don</span> <span class="w" data-w="15">Fortunato</span> <span class="w" data-w="16">inventa</span> <span class="w" data-w="17">algo</span>: <span class="w" data-w="18">por</span> <span class="w" data-w="19">cada</span> <span class="w" data-w="20">ladrillo</span> <span class="w" data-w="21">que</span> <span class="w" data-w="22">usted</span> <span class="w" data-w="23">deja</span>, <span class="w" data-w="24">le</span> <span class="w" data-w="25">entrega</span> <span class="w" data-w="26">un</span> <span class="w" data-w="27">papel</span> <span class="w" data-w="28">que</span> <span class="w" data-w="29">dice</span> "<span class="w" data-w="30">vale</span> <span class="w" data-w="31">un</span> <span class="w" data-w="32">ladrillo</span>". <span class="w" data-w="33">Un</span> <span class="w" data-w="34">recibo</span>. <span class="w" data-w="35">En</span> <span class="w" data-w="36">el</span> <span class="w" data-w="37">barrio</span> <span class="w" data-w="38">lo</span> <span class="w" data-w="39">empiezan</span> <span class="w" data-w="40">a</span> <span class="w" data-w="41">llamar</span> <span class="w" data-w="42">el</span> <strong><span class="w" data-w="43">billete</span> <span class="w" data-w="44">Fortunato</span></strong>.</p>
+<p><span class="w" data-w="45">La</span> <span class="w" data-w="46">gente</span> <span class="w" data-w="47">empieza</span> <span class="w" data-w="48">a</span> <span class="w" data-w="49">pagar</span> <span class="w" data-w="50">con</span> <span class="w" data-w="51">recibos</span>. <span class="w" data-w="52">El</span> <span class="w" data-w="53">panadero</span> <span class="w" data-w="54">los</span> <span class="w" data-w="55">recibe</span> <span class="w" data-w="56">porque</span> <span class="w" data-w="57">sabe</span> <span class="w" data-w="58">que</span>, <span class="w" data-w="59">si</span> <span class="w" data-w="60">quiere</span>, <span class="w" data-w="61">va</span> <span class="w" data-w="62">donde</span> <span class="w" data-w="63">don</span> <span class="w" data-w="64">Fortunato</span> <span class="w" data-w="65">y</span> <span class="w" data-w="66">le</span> <span class="w" data-w="67">entregan</span> <span class="w" data-w="68">su</span> <span class="w" data-w="69">ladrillo</span>. <span class="w" data-w="70">Ese</span> <span class="w" data-w="71">recibo</span> <span class="w" data-w="72">ya</span> <span class="w" data-w="73">es</span> <span class="w" data-w="74">dinero</span>.</p>
+<p><span class="w" data-w="75">Y</span> <span class="w" data-w="76">ojo</span>, <span class="w" data-w="77">porque</span> <span class="w" data-w="78">aquí</span> <span class="w" data-w="79">hay</span> <span class="w" data-w="80">dos</span> <span class="w" data-w="81">tratos</span> <span class="w" data-w="82">distintos</span>, <span class="w" data-w="83">y</span> <span class="w" data-w="84">es</span> <span class="w" data-w="85">muy</span> <span class="w" data-w="86">importante</span> <span class="w" data-w="87">no</span> <span class="w" data-w="88">confundirlos</span>:</p>
 <ul>
-<li><strong>El depósito.</strong> Igual que en el capítulo 1, Luisa quiere sus 100 mil ladrillos a la mano para cualquier eventualidad. Ahora recibe recibos por ellos, pero siguen siendo de ella. Don Fortunato los cuida y no los puede tocar ni prestar. Luisa le sigue pagando la cuota por guardar. No recibe interés: paga por la seguridad.</li>
-<li><strong>El préstamo.</strong> Hernando, Carlos y Francisco, sabiendo lo que hacen y porque quieren, le entregan sus ladrillos a don Fortunato por un año, a cambio de su 10 %. Durante ese año no los pueden sacar. Ellos decidieron esperar.</li>
+<li><strong><span class="w" data-w="89">El</span> <span class="w" data-w="90">depósito</span>.</strong> <span class="w" data-w="91">Igual</span> <span class="w" data-w="92">que</span> <span class="w" data-w="93">en</span> <span class="w" data-w="94">el</span> <span class="w" data-w="95">capítulo</span> <span class="w" data-w="96">1</span>, <span class="w" data-w="97">Luisa</span> <span class="w" data-w="98">quiere</span> <span class="w" data-w="99">sus</span> <span class="w" data-w="100">100</span> <span class="w" data-w="101">mil</span> <span class="w" data-w="102">ladrillos</span> <span class="w" data-w="103">a</span> <span class="w" data-w="104">la</span> <span class="w" data-w="105">mano</span> <span class="w" data-w="106">para</span> <span class="w" data-w="107">cualquier</span> <span class="w" data-w="108">eventualidad</span>. <span class="w" data-w="109">Ahora</span> <span class="w" data-w="110">recibe</span> <span class="w" data-w="111">recibos</span> <span class="w" data-w="112">por</span> <span class="w" data-w="113">ellos</span>, <span class="w" data-w="114">pero</span> <span class="w" data-w="115">siguen</span> <span class="w" data-w="116">siendo</span> <span class="w" data-w="117">de</span> <span class="w" data-w="118">ella</span>. <span class="w" data-w="119">Don</span> <span class="w" data-w="120">Fortunato</span> <span class="w" data-w="121">los</span> <span class="w" data-w="122">cuida</span> <span class="w" data-w="123">y</span> <span class="w" data-w="124">no</span> <span class="w" data-w="125">los</span> <span class="w" data-w="126">puede</span> <span class="w" data-w="127">tocar</span> <span class="w" data-w="128">ni</span> <span class="w" data-w="129">prestar</span>. <span class="w" data-w="130">Luisa</span> <span class="w" data-w="131">le</span> <span class="w" data-w="132">sigue</span> <span class="w" data-w="133">pagando</span> <span class="w" data-w="134">la</span> <span class="w" data-w="135">cuota</span> <span class="w" data-w="136">por</span> <span class="w" data-w="137">guardar</span>. <span class="w" data-w="138">No</span> <span class="w" data-w="139">recibe</span> <span class="w" data-w="140">interés</span>: <span class="w" data-w="141">paga</span> <span class="w" data-w="142">por</span> <span class="w" data-w="143">la</span> <span class="w" data-w="144">seguridad</span>.</li>
+<li><strong><span class="w" data-w="145">El</span> <span class="w" data-w="146">préstamo</span>.</strong> <span class="w" data-w="147">Hernando</span>, <span class="w" data-w="148">Carlos</span> <span class="w" data-w="149">y</span> <span class="w" data-w="150">Francisco</span>, <span class="w" data-w="151">sabiendo</span> <span class="w" data-w="152">lo</span> <span class="w" data-w="153">que</span> <span class="w" data-w="154">hacen</span> <span class="w" data-w="155">y</span> <span class="w" data-w="156">porque</span> <span class="w" data-w="157">quieren</span>, <span class="w" data-w="158">le</span> <span class="w" data-w="159">entregan</span> <span class="w" data-w="160">sus</span> <span class="w" data-w="161">ladrillos</span> <span class="w" data-w="162">a</span> <span class="w" data-w="163">don</span> <span class="w" data-w="164">Fortunato</span> <span class="w" data-w="165">por</span> <span class="w" data-w="166">un</span> <span class="w" data-w="167">año</span>, <span class="w" data-w="168">a</span> <span class="w" data-w="169">cambio</span> <span class="w" data-w="170">de</span> <span class="w" data-w="171">su</span> <span class="w" data-w="172">10</span> %. <span class="w" data-w="173">Durante</span> <span class="w" data-w="174">ese</span> <span class="w" data-w="175">año</span> <span class="w" data-w="176">no</span> <span class="w" data-w="177">los</span> <span class="w" data-w="178">pueden</span> <span class="w" data-w="179">sacar</span>. <span class="w" data-w="180">Ellos</span> <span class="w" data-w="181">decidieron</span> <span class="w" data-w="182">esperar</span>.</li>
 </ul>
-<p>Fíjese en quién decide prestar: el dueño de los ladrillos. Nunca don Fortunato. Don Fortunato solo presta lo que alguien le prestó a él, y por el mismo tiempo.</p>
-<blockquote class="warning"><p><strong>Advertencia:</strong> don Fortunato <strong>no puede prestar lo que nadie le autorizó prestar.</strong> Luisa hasta le paga para que le guarde sus ladrillos seguros. Si don Fortunato los presta sin permiso, le está robando, aunque ella no se entere.</p></blockquote>
-<p>¿Y cómo se gana la vida don Fortunato? Con cada trato gana distinto:</p>
+<p><span class="w" data-w="183">Fíjese</span> <span class="w" data-w="184">en</span> <span class="w" data-w="185">quién</span> <span class="w" data-w="186">decide</span> <span class="w" data-w="187">prestar</span>: <span class="w" data-w="188">el</span> <span class="w" data-w="189">dueño</span> <span class="w" data-w="190">de</span> <span class="w" data-w="191">los</span> <span class="w" data-w="192">ladrillos</span>. <span class="w" data-w="193">Nunca</span> <span class="w" data-w="194">don</span> <span class="w" data-w="195">Fortunato</span>. <span class="w" data-w="196">Don</span> <span class="w" data-w="197">Fortunato</span> <span class="w" data-w="198">solo</span> <span class="w" data-w="199">presta</span> <span class="w" data-w="200">lo</span> <span class="w" data-w="201">que</span> <span class="w" data-w="202">alguien</span> <span class="w" data-w="203">le</span> <span class="w" data-w="204">prestó</span> <span class="w" data-w="205">a</span> <span class="w" data-w="206">él</span>, <span class="w" data-w="207">y</span> <span class="w" data-w="208">por</span> <span class="w" data-w="209">el</span> <span class="w" data-w="210">mismo</span> <span class="w" data-w="211">tiempo</span>.</p>
+<blockquote class="warning"><p><strong><span class="w" data-w="212">Advertencia</span>:</strong> <span class="w" data-w="213">don</span> <span class="w" data-w="214">Fortunato</span> <strong><span class="w" data-w="215">no</span> <span class="w" data-w="216">puede</span> <span class="w" data-w="217">prestar</span> <span class="w" data-w="218">lo</span> <span class="w" data-w="219">que</span> <span class="w" data-w="220">nadie</span> <span class="w" data-w="221">le</span> <span class="w" data-w="222">autorizó</span> <span class="w" data-w="223">prestar</span>.</strong> <span class="w" data-w="224">Luisa</span> <span class="w" data-w="225">hasta</span> <span class="w" data-w="226">le</span> <span class="w" data-w="227">paga</span> <span class="w" data-w="228">para</span> <span class="w" data-w="229">que</span> <span class="w" data-w="230">le</span> <span class="w" data-w="231">guarde</span> <span class="w" data-w="232">sus</span> <span class="w" data-w="233">ladrillos</span> <span class="w" data-w="234">seguros</span>. <span class="w" data-w="235">Si</span> <span class="w" data-w="236">don</span> <span class="w" data-w="237">Fortunato</span> <span class="w" data-w="238">los</span> <span class="w" data-w="239">presta</span> <span class="w" data-w="240">sin</span> <span class="w" data-w="241">permiso</span>, <span class="w" data-w="242">le</span> <span class="w" data-w="243">está</span> <span class="w" data-w="244">robando</span>, <span class="w" data-w="245">aunque</span> <span class="w" data-w="246">ella</span> <span class="w" data-w="247">no</span> <span class="w" data-w="248">se</span> <span class="w" data-w="249">entere</span>.</p></blockquote>
+<p>¿<span class="w" data-w="250">Y</span> <span class="w" data-w="251">cómo</span> <span class="w" data-w="252">se</span> <span class="w" data-w="253">gana</span> <span class="w" data-w="254">la</span> <span class="w" data-w="255">vida</span> <span class="w" data-w="256">don</span> <span class="w" data-w="257">Fortunato</span>? <span class="w" data-w="258">Con</span> <span class="w" data-w="259">cada</span> <span class="w" data-w="260">trato</span> <span class="w" data-w="261">gana</span> <span class="w" data-w="262">distinto</span>:</p>
 <ul>
-<li>Con Luisa, por el depósito: ella le paga la cuota por guardar.</li>
-<li>Con el préstamo: a Hernando, Carlos y Francisco les paga el 10 %, que es la tasa natural. A los constructores les cobra el 11 %. Ese 1 % de diferencia es su ganancia: el <strong>spread</strong>. Es lo que le pagan por buscar a quién prestarle, revisar que sea cumplido y cobrar.</li>
+<li><span class="w" data-w="263">Con</span> <span class="w" data-w="264">Luisa</span>, <span class="w" data-w="265">por</span> <span class="w" data-w="266">el</span> <span class="w" data-w="267">depósito</span>: <span class="w" data-w="268">ella</span> <span class="w" data-w="269">le</span> <span class="w" data-w="270">paga</span> <span class="w" data-w="271">la</span> <span class="w" data-w="272">cuota</span> <span class="w" data-w="273">por</span> <span class="w" data-w="274">guardar</span>.</li>
+<li><span class="w" data-w="275">Con</span> <span class="w" data-w="276">el</span> <span class="w" data-w="277">préstamo</span>: <span class="w" data-w="278">a</span> <span class="w" data-w="279">Hernando</span>, <span class="w" data-w="280">Carlos</span> <span class="w" data-w="281">y</span> <span class="w" data-w="282">Francisco</span> <span class="w" data-w="283">les</span> <span class="w" data-w="284">paga</span> <span class="w" data-w="285">el</span> <span class="w" data-w="286">10</span> %, <span class="w" data-w="287">que</span> <span class="w" data-w="288">es</span> <span class="w" data-w="289">la</span> <span class="w" data-w="290">tasa</span> <span class="w" data-w="291">natural</span>. <span class="w" data-w="292">A</span> <span class="w" data-w="293">los</span> <span class="w" data-w="294">constructores</span> <span class="w" data-w="295">les</span> <span class="w" data-w="296">cobra</span> <span class="w" data-w="297">el</span> <span class="w" data-w="298">11</span> %. <span class="w" data-w="299">Ese</span> <span class="w" data-w="300">1</span> % <span class="w" data-w="301">de</span> <span class="w" data-w="302">diferencia</span> <span class="w" data-w="303">es</span> <span class="w" data-w="304">su</span> <span class="w" data-w="305">ganancia</span>: <span class="w" data-w="306">el</span> <strong><span class="w" data-w="307">spread</span></strong>. <span class="w" data-w="308">Es</span> <span class="w" data-w="309">lo</span> <span class="w" data-w="310">que</span> <span class="w" data-w="311">le</span> <span class="w" data-w="312">pagan</span> <span class="w" data-w="313">por</span> <span class="w" data-w="314">buscar</span> <span class="w" data-w="315">a</span> <span class="w" data-w="316">quién</span> <span class="w" data-w="317">prestarle</span>, <span class="w" data-w="318">revisar</span> <span class="w" data-w="319">que</span> <span class="w" data-w="320">sea</span> <span class="w" data-w="321">cumplido</span> <span class="w" data-w="322">y</span> <span class="w" data-w="323">cobrar</span>.</li>
 </ul>
-<p>Ojo, el spread no es interés sobre interés. Es solo la diferencia entre lo que cobra y lo que paga.</p>
-<p>Así que para prestar siguen quedando 900 mil ladrillos: alcanza para las mismas tres obras de Elon, Sam y Dario, igual que antes de los recibos. Y otra vez: <strong>nadie</strong> puede construir más de lo que alcanza con los ladrillos prestados.</p>
-<p>En la bodega de don Fortunato hay tantos recibos como ladrillos. Ni uno más. Y lo que se presta es solo lo que alguien aceptó no usar.</p>
-<p>¿Y qué cambió con los recibos? En el día a día, mucho. Un papel pesa menos que un ladrillo. Ahora usted paga el mercado sin cargar una carretilla, guarda su ahorro en el bolsillo y le manda a su hijo en otra ciudad sin mover un camión. El invento de don Fortunato sí le hizo bien al barrio: cambiar se volvió fácil y barato.</p>
-<p>Pero lo de fondo no cambió. Lo que decide cuánto se construye sigue siendo cuántos ladrillos aceptó prestar la gente. Y el 10 % sigue diciendo la verdad sobre cuánto está dispuesto a esperar el barrio.</p>
-<p>Al tiempo, alguien se fija en el negocio de don Fortunato. Es don Aurelio, de la otra cuadra. Ve que don Fortunato cobra por guardar, se gana su 1 % en cada préstamo y le va muy bien. Y piensa: "Yo también puedo".</p>
-<p>Don Aurelio abre su propia bodega y entrega sus propios recibos: el <strong>billete Aurelio</strong>. Ahora en el barrio andan los dos billetes, y cada quien recibe el que le da confianza. Para quitarle clientes a don Fortunato, cobra menos por guardar y presta al 10,5 % en vez del 11 %. Don Fortunato no tiene más remedio que bajar también.</p>
-<p>Ahora los vecinos escogen dónde guardar, y el que gana es el barrio: guardar sale más barato y prestar también.</p>
-<p>Y tener a don Aurelio al lado trae algo más: ninguno de los dos puede hacer trampa sin que se note. Si un día don Fortunato imprime billetes Fortunato de más, esos billetes llegan tarde o temprano a manos de don Aurelio, porque la gente paga con ellos en todo el barrio. Y don Aurelio no los guarda: va a la bodega de don Fortunato a cobrar sus ladrillos. Si no están, el engaño se descubre de una, y don Fortunato quiebra. Por eso a don Fortunato no le conviene imprimir ni un billete de más.</p>
-<p>El dinero sólido no crea ladrillos. Solo hace más fácil cambiarlos.</p>
+<p><span class="w" data-w="324">Ojo</span>, <span class="w" data-w="325">el</span> <span class="w" data-w="326">spread</span> <span class="w" data-w="327">no</span> <span class="w" data-w="328">es</span> <span class="w" data-w="329">interés</span> <span class="w" data-w="330">sobre</span> <span class="w" data-w="331">interés</span>. <span class="w" data-w="332">Es</span> <span class="w" data-w="333">solo</span> <span class="w" data-w="334">la</span> <span class="w" data-w="335">diferencia</span> <span class="w" data-w="336">entre</span> <span class="w" data-w="337">lo</span> <span class="w" data-w="338">que</span> <span class="w" data-w="339">cobra</span> <span class="w" data-w="340">y</span> <span class="w" data-w="341">lo</span> <span class="w" data-w="342">que</span> <span class="w" data-w="343">paga</span>.</p>
+<p><span class="w" data-w="344">Así</span> <span class="w" data-w="345">que</span> <span class="w" data-w="346">para</span> <span class="w" data-w="347">prestar</span> <span class="w" data-w="348">siguen</span> <span class="w" data-w="349">quedando</span> <span class="w" data-w="350">900</span> <span class="w" data-w="351">mil</span> <span class="w" data-w="352">ladrillos</span>: <span class="w" data-w="353">alcanza</span> <span class="w" data-w="354">para</span> <span class="w" data-w="355">las</span> <span class="w" data-w="356">mismas</span> <span class="w" data-w="357">tres</span> <span class="w" data-w="358">obras</span> <span class="w" data-w="359">de</span> <span class="w" data-w="360">Elon</span>, <span class="w" data-w="361">Sam</span> <span class="w" data-w="362">y</span> <span class="w" data-w="363">Dario</span>, <span class="w" data-w="364">igual</span> <span class="w" data-w="365">que</span> <span class="w" data-w="366">antes</span> <span class="w" data-w="367">de</span> <span class="w" data-w="368">los</span> <span class="w" data-w="369">recibos</span>. <span class="w" data-w="370">Y</span> <span class="w" data-w="371">otra</span> <span class="w" data-w="372">vez</span>: <strong><span class="w" data-w="373">nadie</span></strong> <span class="w" data-w="374">puede</span> <span class="w" data-w="375">construir</span> <span class="w" data-w="376">más</span> <span class="w" data-w="377">de</span> <span class="w" data-w="378">lo</span> <span class="w" data-w="379">que</span> <span class="w" data-w="380">alcanza</span> <span class="w" data-w="381">con</span> <span class="w" data-w="382">los</span> <span class="w" data-w="383">ladrillos</span> <span class="w" data-w="384">prestados</span>.</p>
+<p><span class="w" data-w="385">En</span> <span class="w" data-w="386">la</span> <span class="w" data-w="387">bodega</span> <span class="w" data-w="388">de</span> <span class="w" data-w="389">don</span> <span class="w" data-w="390">Fortunato</span> <span class="w" data-w="391">hay</span> <span class="w" data-w="392">tantos</span> <span class="w" data-w="393">recibos</span> <span class="w" data-w="394">como</span> <span class="w" data-w="395">ladrillos</span>. <span class="w" data-w="396">Ni</span> <span class="w" data-w="397">uno</span> <span class="w" data-w="398">más</span>. <span class="w" data-w="399">Y</span> <span class="w" data-w="400">lo</span> <span class="w" data-w="401">que</span> <span class="w" data-w="402">se</span> <span class="w" data-w="403">presta</span> <span class="w" data-w="404">es</span> <span class="w" data-w="405">solo</span> <span class="w" data-w="406">lo</span> <span class="w" data-w="407">que</span> <span class="w" data-w="408">alguien</span> <span class="w" data-w="409">aceptó</span> <span class="w" data-w="410">no</span> <span class="w" data-w="411">usar</span>.</p>
+<p>¿<span class="w" data-w="412">Y</span> <span class="w" data-w="413">qué</span> <span class="w" data-w="414">cambió</span> <span class="w" data-w="415">con</span> <span class="w" data-w="416">los</span> <span class="w" data-w="417">recibos</span>? <span class="w" data-w="418">En</span> <span class="w" data-w="419">el</span> <span class="w" data-w="420">día</span> <span class="w" data-w="421">a</span> <span class="w" data-w="422">día</span>, <span class="w" data-w="423">mucho</span>. <span class="w" data-w="424">Un</span> <span class="w" data-w="425">papel</span> <span class="w" data-w="426">pesa</span> <span class="w" data-w="427">menos</span> <span class="w" data-w="428">que</span> <span class="w" data-w="429">un</span> <span class="w" data-w="430">ladrillo</span>. <span class="w" data-w="431">Ahora</span> <span class="w" data-w="432">usted</span> <span class="w" data-w="433">paga</span> <span class="w" data-w="434">el</span> <span class="w" data-w="435">mercado</span> <span class="w" data-w="436">sin</span> <span class="w" data-w="437">cargar</span> <span class="w" data-w="438">una</span> <span class="w" data-w="439">carretilla</span>, <span class="w" data-w="440">guarda</span> <span class="w" data-w="441">su</span> <span class="w" data-w="442">ahorro</span> <span class="w" data-w="443">en</span> <span class="w" data-w="444">el</span> <span class="w" data-w="445">bolsillo</span> <span class="w" data-w="446">y</span> <span class="w" data-w="447">le</span> <span class="w" data-w="448">manda</span> <span class="w" data-w="449">a</span> <span class="w" data-w="450">su</span> <span class="w" data-w="451">hijo</span> <span class="w" data-w="452">en</span> <span class="w" data-w="453">otra</span> <span class="w" data-w="454">ciudad</span> <span class="w" data-w="455">sin</span> <span class="w" data-w="456">mover</span> <span class="w" data-w="457">un</span> <span class="w" data-w="458">camión</span>. <span class="w" data-w="459">El</span> <span class="w" data-w="460">invento</span> <span class="w" data-w="461">de</span> <span class="w" data-w="462">don</span> <span class="w" data-w="463">Fortunato</span> <span class="w" data-w="464">sí</span> <span class="w" data-w="465">le</span> <span class="w" data-w="466">hizo</span> <span class="w" data-w="467">bien</span> <span class="w" data-w="468">al</span> <span class="w" data-w="469">barrio</span>: <span class="w" data-w="470">cambiar</span> <span class="w" data-w="471">se</span> <span class="w" data-w="472">volvió</span> <span class="w" data-w="473">fácil</span> <span class="w" data-w="474">y</span> <span class="w" data-w="475">barato</span>.</p>
+<p><span class="w" data-w="476">Pero</span> <span class="w" data-w="477">lo</span> <span class="w" data-w="478">de</span> <span class="w" data-w="479">fondo</span> <span class="w" data-w="480">no</span> <span class="w" data-w="481">cambió</span>. <span class="w" data-w="482">Lo</span> <span class="w" data-w="483">que</span> <span class="w" data-w="484">decide</span> <span class="w" data-w="485">cuánto</span> <span class="w" data-w="486">se</span> <span class="w" data-w="487">construye</span> <span class="w" data-w="488">sigue</span> <span class="w" data-w="489">siendo</span> <span class="w" data-w="490">cuántos</span> <span class="w" data-w="491">ladrillos</span> <span class="w" data-w="492">aceptó</span> <span class="w" data-w="493">prestar</span> <span class="w" data-w="494">la</span> <span class="w" data-w="495">gente</span>. <span class="w" data-w="496">Y</span> <span class="w" data-w="497">el</span> <span class="w" data-w="498">10</span> % <span class="w" data-w="499">sigue</span> <span class="w" data-w="500">diciendo</span> <span class="w" data-w="501">la</span> <span class="w" data-w="502">verdad</span> <span class="w" data-w="503">sobre</span> <span class="w" data-w="504">cuánto</span> <span class="w" data-w="505">está</span> <span class="w" data-w="506">dispuesto</span> <span class="w" data-w="507">a</span> <span class="w" data-w="508">esperar</span> <span class="w" data-w="509">el</span> <span class="w" data-w="510">barrio</span>.</p>
+<p><span class="w" data-w="511">Al</span> <span class="w" data-w="512">tiempo</span>, <span class="w" data-w="513">alguien</span> <span class="w" data-w="514">se</span> <span class="w" data-w="515">fija</span> <span class="w" data-w="516">en</span> <span class="w" data-w="517">el</span> <span class="w" data-w="518">negocio</span> <span class="w" data-w="519">de</span> <span class="w" data-w="520">don</span> <span class="w" data-w="521">Fortunato</span>. <span class="w" data-w="522">Es</span> <span class="w" data-w="523">don</span> <span class="w" data-w="524">Aurelio</span>, <span class="w" data-w="525">de</span> <span class="w" data-w="526">la</span> <span class="w" data-w="527">otra</span> <span class="w" data-w="528">cuadra</span>. <span class="w" data-w="529">Ve</span> <span class="w" data-w="530">que</span> <span class="w" data-w="531">don</span> <span class="w" data-w="532">Fortunato</span> <span class="w" data-w="533">cobra</span> <span class="w" data-w="534">por</span> <span class="w" data-w="535">guardar</span>, <span class="w" data-w="536">se</span> <span class="w" data-w="537">gana</span> <span class="w" data-w="538">su</span> <span class="w" data-w="539">1</span> % <span class="w" data-w="540">en</span> <span class="w" data-w="541">cada</span> <span class="w" data-w="542">préstamo</span> <span class="w" data-w="543">y</span> <span class="w" data-w="544">le</span> <span class="w" data-w="545">va</span> <span class="w" data-w="546">muy</span> <span class="w" data-w="547">bien</span>. <span class="w" data-w="548">Y</span> <span class="w" data-w="549">piensa</span>: "<span class="w" data-w="550">Yo</span> <span class="w" data-w="551">también</span> <span class="w" data-w="552">puedo</span>".</p>
+<p><span class="w" data-w="553">Don</span> <span class="w" data-w="554">Aurelio</span> <span class="w" data-w="555">abre</span> <span class="w" data-w="556">su</span> <span class="w" data-w="557">propia</span> <span class="w" data-w="558">bodega</span> <span class="w" data-w="559">y</span> <span class="w" data-w="560">entrega</span> <span class="w" data-w="561">sus</span> <span class="w" data-w="562">propios</span> <span class="w" data-w="563">recibos</span>: <span class="w" data-w="564">el</span> <strong><span class="w" data-w="565">billete</span> <span class="w" data-w="566">Aurelio</span></strong>. <span class="w" data-w="567">Ahora</span> <span class="w" data-w="568">en</span> <span class="w" data-w="569">el</span> <span class="w" data-w="570">barrio</span> <span class="w" data-w="571">andan</span> <span class="w" data-w="572">los</span> <span class="w" data-w="573">dos</span> <span class="w" data-w="574">billetes</span>, <span class="w" data-w="575">y</span> <span class="w" data-w="576">cada</span> <span class="w" data-w="577">quien</span> <span class="w" data-w="578">recibe</span> <span class="w" data-w="579">el</span> <span class="w" data-w="580">que</span> <span class="w" data-w="581">le</span> <span class="w" data-w="582">da</span> <span class="w" data-w="583">confianza</span>. <span class="w" data-w="584">Para</span> <span class="w" data-w="585">quitarle</span> <span class="w" data-w="586">clientes</span> <span class="w" data-w="587">a</span> <span class="w" data-w="588">don</span> <span class="w" data-w="589">Fortunato</span>, <span class="w" data-w="590">cobra</span> <span class="w" data-w="591">menos</span> <span class="w" data-w="592">por</span> <span class="w" data-w="593">guardar</span> <span class="w" data-w="594">y</span> <span class="w" data-w="595">presta</span> <span class="w" data-w="596">al</span> <span class="w" data-w="597">10</span>,<span class="w" data-w="598">5</span> % <span class="w" data-w="599">en</span> <span class="w" data-w="600">vez</span> <span class="w" data-w="601">del</span> <span class="w" data-w="602">11</span> %. <span class="w" data-w="603">Don</span> <span class="w" data-w="604">Fortunato</span> <span class="w" data-w="605">no</span> <span class="w" data-w="606">tiene</span> <span class="w" data-w="607">más</span> <span class="w" data-w="608">remedio</span> <span class="w" data-w="609">que</span> <span class="w" data-w="610">bajar</span> <span class="w" data-w="611">también</span>.</p>
+<p><span class="w" data-w="612">Ahora</span> <span class="w" data-w="613">los</span> <span class="w" data-w="614">vecinos</span> <span class="w" data-w="615">escogen</span> <span class="w" data-w="616">dónde</span> <span class="w" data-w="617">guardar</span>, <span class="w" data-w="618">y</span> <span class="w" data-w="619">el</span> <span class="w" data-w="620">que</span> <span class="w" data-w="621">gana</span> <span class="w" data-w="622">es</span> <span class="w" data-w="623">el</span> <span class="w" data-w="624">barrio</span>: <span class="w" data-w="625">guardar</span> <span class="w" data-w="626">sale</span> <span class="w" data-w="627">más</span> <span class="w" data-w="628">barato</span> <span class="w" data-w="629">y</span> <span class="w" data-w="630">prestar</span> <span class="w" data-w="631">también</span>.</p>
+<p><span class="w" data-w="632">Y</span> <span class="w" data-w="633">tener</span> <span class="w" data-w="634">a</span> <span class="w" data-w="635">don</span> <span class="w" data-w="636">Aurelio</span> <span class="w" data-w="637">al</span> <span class="w" data-w="638">lado</span> <span class="w" data-w="639">trae</span> <span class="w" data-w="640">algo</span> <span class="w" data-w="641">más</span>: <span class="w" data-w="642">ninguno</span> <span class="w" data-w="643">de</span> <span class="w" data-w="644">los</span> <span class="w" data-w="645">dos</span> <span class="w" data-w="646">puede</span> <span class="w" data-w="647">hacer</span> <span class="w" data-w="648">trampa</span> <span class="w" data-w="649">sin</span> <span class="w" data-w="650">que</span> <span class="w" data-w="651">se</span> <span class="w" data-w="652">note</span>. <span class="w" data-w="653">Si</span> <span class="w" data-w="654">un</span> <span class="w" data-w="655">día</span> <span class="w" data-w="656">don</span> <span class="w" data-w="657">Fortunato</span> <span class="w" data-w="658">imprime</span> <span class="w" data-w="659">billetes</span> <span class="w" data-w="660">Fortunato</span> <span class="w" data-w="661">de</span> <span class="w" data-w="662">más</span>, <span class="w" data-w="663">esos</span> <span class="w" data-w="664">billetes</span> <span class="w" data-w="665">llegan</span> <span class="w" data-w="666">tarde</span> <span class="w" data-w="667">o</span> <span class="w" data-w="668">temprano</span> <span class="w" data-w="669">a</span> <span class="w" data-w="670">manos</span> <span class="w" data-w="671">de</span> <span class="w" data-w="672">don</span> <span class="w" data-w="673">Aurelio</span>, <span class="w" data-w="674">porque</span> <span class="w" data-w="675">la</span> <span class="w" data-w="676">gente</span> <span class="w" data-w="677">paga</span> <span class="w" data-w="678">con</span> <span class="w" data-w="679">ellos</span> <span class="w" data-w="680">en</span> <span class="w" data-w="681">todo</span> <span class="w" data-w="682">el</span> <span class="w" data-w="683">barrio</span>. <span class="w" data-w="684">Y</span> <span class="w" data-w="685">don</span> <span class="w" data-w="686">Aurelio</span> <span class="w" data-w="687">no</span> <span class="w" data-w="688">los</span> <span class="w" data-w="689">guarda</span>: <span class="w" data-w="690">va</span> <span class="w" data-w="691">a</span> <span class="w" data-w="692">la</span> <span class="w" data-w="693">bodega</span> <span class="w" data-w="694">de</span> <span class="w" data-w="695">don</span> <span class="w" data-w="696">Fortunato</span> <span class="w" data-w="697">a</span> <span class="w" data-w="698">cobrar</span> <span class="w" data-w="699">sus</span> <span class="w" data-w="700">ladrillos</span>. <span class="w" data-w="701">Si</span> <span class="w" data-w="702">no</span> <span class="w" data-w="703">están</span>, <span class="w" data-w="704">el</span> <span class="w" data-w="705">engaño</span> <span class="w" data-w="706">se</span> <span class="w" data-w="707">descubre</span> <span class="w" data-w="708">de</span> <span class="w" data-w="709">una</span>, <span class="w" data-w="710">y</span> <span class="w" data-w="711">don</span> <span class="w" data-w="712">Fortunato</span> <span class="w" data-w="713">quiebra</span>. <span class="w" data-w="714">Por</span> <span class="w" data-w="715">eso</span> <span class="w" data-w="716">a</span> <span class="w" data-w="717">don</span> <span class="w" data-w="718">Fortunato</span> <span class="w" data-w="719">no</span> <span class="w" data-w="720">le</span> <span class="w" data-w="721">conviene</span> <span class="w" data-w="722">imprimir</span> <span class="w" data-w="723">ni</span> <span class="w" data-w="724">un</span> <span class="w" data-w="725">billete</span> <span class="w" data-w="726">de</span> <span class="w" data-w="727">más</span>.</p>
+<p><span class="w" data-w="728">El</span> <span class="w" data-w="729">dinero</span> <span class="w" data-w="730">sólido</span> <span class="w" data-w="731">no</span> <span class="w" data-w="732">crea</span> <span class="w" data-w="733">ladrillos</span>. <span class="w" data-w="734">Solo</span> <span class="w" data-w="735">hace</span> <span class="w" data-w="736">más</span> <span class="w" data-w="737">fácil</span> <span class="w" data-w="738">cambiarlos</span>.</p>
   </div>
   <nav class="nav-foot">
     <a class="prev" href="barrio-sin-dinero.html">← Un barrio sin dinero, solo ladrillos</a>
@@ -256,7 +494,45 @@ body.karaoke-off .prose .w.activa { color: inherit; background-color: transparen
     <a class="next" href="llegada-de-lucifer.html">La llegada de Lucifer →</a>
   </nav>
 </div>
-
+<aside class="audio-pill" data-state="collapsed" data-duration="29:20" data-storage-key="la-crisis:billetes-honestos" aria-label="Reproductor de audio del capítulo">
+  <audio class="ap-audio" preload="metadata" src="audio/billetes-honestos.mp3"></audio>
+  <button class="ap-play" type="button" aria-label="Reproducir capítulo">
+    <svg class="ap-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    <svg class="ap-icon-pause" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+  </button>
+  <div class="ap-resume-hint" aria-hidden="true"></div>
+  <div class="ap-meta">
+    <button class="ap-btn ap-skip ap-skip-back" type="button" aria-label="Retroceder 15 segundos" title="Retroceder 15 s (J)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 6V3L6 7l5 4V8c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H3c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/>
+        <text class="skip-label" x="11" y="17" text-anchor="middle">15</text>
+      </svg>
+    </button>
+    <button class="ap-btn ap-skip ap-skip-fwd" type="button" aria-label="Avanzar 15 segundos" title="Avanzar 15 s (L)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M13 6V3l5 4-5 4V8c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z"/>
+        <text class="skip-label" x="13" y="17" text-anchor="middle">15</text>
+      </svg>
+    </button>
+    <div class="ap-track" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="ap-rail"></div>
+      <div class="ap-fill"></div>
+      <div class="ap-thumb"></div>
+    </div>
+    <div class="ap-time"><span class="ap-current">0:00</span><span class="ap-sep"> / </span><span class="ap-duration">--:--</span></div>
+    <button class="ap-btn ap-karaoke" type="button" aria-label="Resaltado palabra por palabra (toggle)" title="Karaoke (K)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 18 L8 7 L12 18 M5.5 14 L10.5 14"/>
+        <path d="M19 18 V11.5 a3 3 0 0 0 -6 0 a3 3 0 0 0 3 3 a3 3 0 0 0 3 -3"/>
+        <line class="strike" x1="3" y1="20" x2="21" y2="4"/>
+      </svg>
+    </button>
+    <button class="ap-rate" type="button" aria-label="Velocidad de reproducción" title="Velocidad">1×</button>
+    <button class="ap-close" type="button" aria-label="Minimizar reproductor" title="Minimizar (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+    </button>
+  </div>
+</aside>
 
 <button class="leyenda-btn" type="button" aria-label="Leyenda del libro" aria-controls="leyenda-modal">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -363,6 +639,293 @@ body.karaoke-off .prose .w.activa { color: inherit; background-color: transparen
 })();
 </script>
 
-
+<script>
+/* AUDIO PILL controller v2 */
+(function(){
+  var pill = document.querySelector('.audio-pill');
+  if (!pill) return;
+  var a = pill.querySelector('.ap-audio');
+  var b = pill.querySelector('.ap-play');
+  var pi = pill.querySelector('.ap-icon-play');
+  var ps = pill.querySelector('.ap-icon-pause');
+  var tr = pill.querySelector('.ap-track');
+  var fi = pill.querySelector('.ap-fill');
+  var th = pill.querySelector('.ap-thumb');
+  var cu = pill.querySelector('.ap-current');
+  var du = pill.querySelector('.ap-duration');
+  var rateBtn = pill.querySelector('.ap-rate');
+  var closeBtn = pill.querySelector('.ap-close');
+  var skipBackBtn = pill.querySelector('.ap-skip-back');
+  var skipFwdBtn  = pill.querySelector('.ap-skip-fwd');
+  var karaokeBtn  = pill.querySelector('.ap-karaoke');
+  var hint        = pill.querySelector('.ap-resume-hint');
+  var STORAGE_KEY = pill.getAttribute('data-storage-key') || 'default';
+  var POS_KEY = 'audio-pill:pos:' + STORAGE_KEY;
+  var KARAOKE_KEY = 'audio-pill:karaoke';
+  var RATES = [1, 1.25, 1.5, 0.8];
+  var rateIdx = 0, lastSaveAt = 0;
+  function fmt(t){ if(!isFinite(t)) return '0:00'; var m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+(s<10?'0':'')+s; }
+  function expand(){ pill.setAttribute('data-state','expanded'); }
+  function collapse(){ pill.setAttribute('data-state','collapsed'); }
+  function setPlayIcon(playing){
+    if (playing) { pi.style.display='none'; ps.style.display=''; b.setAttribute('aria-label','Pausar'); }
+    else         { pi.style.display=''; ps.style.display='none'; b.setAttribute('aria-label','Reproducir'); }
+  }
+  function safePlay(){
+    var p = a.play();
+    if (p && typeof p.catch === 'function') p.catch(function(){});
+  }
+  function savePos(){
+    if (!a.duration || !isFinite(a.duration)) return;
+    var t = a.currentTime;
+    if (t > a.duration - 8) { try { localStorage.removeItem(POS_KEY); } catch(e){} return; }
+    if (t < 3) return;
+    try { localStorage.setItem(POS_KEY, String(Math.floor(t))); } catch(e){}
+  }
+  function loadPos(){
+    try { var v = localStorage.getItem(POS_KEY); var t = parseFloat(v); return isFinite(t) && t > 0 ? t : 0; }
+    catch(e){ return 0; }
+  }
+  function showResumeHint(s){
+    if (!hint) return;
+    hint.textContent = '↻ ' + fmt(s);
+    hint.classList.add('show');
+    setTimeout(function(){ hint.classList.remove('show'); }, 2200);
+  }
+  // Los tiempos mostrados (elapsed y total) se escalan por playbackRate:
+  // a 1.5× un cap de 29:32 aparece como 19:41 y el elapsed avanza en
+  // segundos de escucha real; así cuadran con el reloj del oyente.
+  function updateTimes(){
+    var r = a.playbackRate || 1;
+    if (isFinite(a.duration)) {
+      pill.setAttribute('data-duration', fmt(a.duration / r));
+      if (du) du.textContent = fmt(a.duration / r);
+    }
+    cu.textContent = fmt(a.currentTime / r);
+  }
+  a.addEventListener('loadedmetadata', function(){
+    updateTimes();
+    var saved = loadPos();
+    if (saved > 0 && saved < a.duration - 8) {
+      a.currentTime = saved;
+      showResumeHint(saved);
+    }
+  });
+  a.addEventListener('timeupdate', function(){
+    var pct = a.duration ? (a.currentTime/a.duration)*100 : 0;
+    fi.style.width = pct+'%'; th.style.left = pct+'%';
+    cu.textContent = fmt(a.currentTime / (a.playbackRate || 1));
+    tr.setAttribute('aria-valuenow', Math.round(pct));
+    if (!a.paused) {
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+      if (now - lastSaveAt > 3000) { savePos(); lastSaveAt = now; }
+    }
+  });
+  a.addEventListener('ratechange', updateTimes);
+  a.addEventListener('pause', function(){ savePos(); });
+  window.addEventListener('beforeunload', savePos);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) savePos(); });
+  a.addEventListener('play',  function(){ pill.classList.add('playing'); setPlayIcon(true); expand(); });
+  a.addEventListener('pause', function(){ pill.classList.remove('playing'); setPlayIcon(false); });
+  a.addEventListener('ended', function(){ pill.classList.remove('playing'); setPlayIcon(false); try { localStorage.removeItem(POS_KEY); } catch(e){} });
+  b.addEventListener('click', function(e){ e.stopPropagation(); if (a.paused) safePlay(); else a.pause(); });
+  closeBtn.addEventListener('click', function(e){ e.stopPropagation(); a.pause(); collapse(); });
+  rateBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    rateIdx = (rateIdx+1) % RATES.length;
+    var r = RATES[rateIdx];
+    a.playbackRate = r;
+    rateBtn.textContent = (r % 1 === 0 ? r.toFixed(0) : r) + '×';
+    rateBtn.classList.toggle('active', r !== 1);
+    rateBtn.setAttribute('aria-label', 'Velocidad: ' + rateBtn.textContent + '. Tocar para cambiar.');
+  });
+  function skip(secs){ if (!a.duration) return; a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + secs)); }
+  if (skipBackBtn) skipBackBtn.addEventListener('click', function(e){ e.stopPropagation(); skip(-15); });
+  if (skipFwdBtn)  skipFwdBtn.addEventListener('click',  function(e){ e.stopPropagation(); skip(+15); });
+  function applyKaraokePref(){
+    var off = false;
+    try { off = localStorage.getItem(KARAOKE_KEY) === 'off'; } catch(e){}
+    document.body.classList.toggle('karaoke-off', off);
+    if (karaokeBtn) {
+      karaokeBtn.classList.toggle('active', !off);
+      karaokeBtn.setAttribute('aria-pressed', String(!off));
+      karaokeBtn.setAttribute('aria-label', off ? 'Activar resaltado palabra por palabra' : 'Desactivar resaltado palabra por palabra');
+    }
+  }
+  applyKaraokePref();
+  if (karaokeBtn) karaokeBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var current = document.body.classList.contains('karaoke-off');
+    try { localStorage.setItem(KARAOKE_KEY, current ? 'on' : 'off'); } catch(e){}
+    applyKaraokePref();
+  });
+  (function(){
+    var dragging = false, wasPlaying = false;
+    function seekAt(clientX){
+      if (!a.duration) return;
+      var r = tr.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      a.currentTime = pct * a.duration;
+    }
+    function onDown(e){
+      if (!a.duration) return;
+      dragging = true;
+      wasPlaying = !a.paused;
+      if (wasPlaying) a.pause();
+      tr.classList.add('dragging');
+      var x = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+      seekAt(x);
+      e.preventDefault();
+    }
+    function onMove(e){
+      if (!dragging) return;
+      var x = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+      seekAt(x);
+      e.preventDefault();
+    }
+    function onUp(){
+      if (!dragging) return;
+      dragging = false;
+      tr.classList.remove('dragging');
+      if (wasPlaying) { var p = a.play(); if (p && typeof p.catch === 'function') p.catch(function(){}); }
+    }
+    tr.addEventListener('mousedown', onDown);
+    tr.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+    window.addEventListener('touchcancel', onUp);
+  })();
+  tr.addEventListener('keydown', function(e){
+    if (!a.duration) return;
+    if      (e.key==='ArrowRight'){ a.currentTime = Math.min(a.duration, a.currentTime+5); e.preventDefault(); }
+    else if (e.key==='ArrowLeft') { a.currentTime = Math.max(0, a.currentTime-5);          e.preventDefault(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.target && e.target.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === ' ' && !(/^(BUTTON|A)$/.test(e.target.tagName))) {
+      if (!pill.contains(document.activeElement)) return;
+      e.preventDefault();
+      if (a.paused) safePlay(); else a.pause();
+    } else if (k === 'j') { skip(-15); e.preventDefault(); }
+      else if (k === 'l') { skip(+15); e.preventDefault(); }
+      else if (k === 'k' && karaokeBtn) { karaokeBtn.click(); e.preventDefault(); }
+      else if (e.key === 'Escape' && pill.getAttribute('data-state') === 'expanded') { a.pause(); collapse(); }
+  });
+})();
+</script>
+<script>
+/* Karaoke v2: carga alignment y resalta palabra + puntuación. Respeta body.karaoke-off. */
+(function(){
+  var ALIGN_URL = 'audio/billetes-honestos.alignment.json';
+  var audio = document.querySelector('.ap-audio');
+  if (!audio) return;
+  var words = null, wordEls = [], glueEls = [], lastIdx = -1, lastScrollAt = 0;
+  document.querySelectorAll('.w').forEach(function(el){
+    var i = parseInt(el.getAttribute('data-w'), 10);
+    if (!isNaN(i)) wordEls[i] = el;
+  });
+  try {
+    var allW = document.querySelectorAll('.w');
+    var rootEls = [];
+    allW.forEach(function(w){
+      var p = w.parentNode;
+      while (p && p !== document.body && !/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE)$/.test(p.tagName)) p = p.parentNode;
+      if (p && rootEls.indexOf(p) < 0) rootEls.push(p);
+    });
+    rootEls.forEach(function(root){
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null);
+      var seq = [], n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeType === 3) { if (n.textContent) seq.push(n); }
+        else if (n.nodeType === 1 && n.classList && n.classList.contains('w')) seq.push(n);
+      }
+      var currentIdx = -1;
+      seq.forEach(function(node){
+        if (node.nodeType === 1) {
+          var i = parseInt(node.getAttribute('data-w'), 10);
+          if (!isNaN(i)) currentIdx = i;
+        } else if (node.nodeType === 3 && currentIdx >= 0 && node.parentNode) {
+          var g = document.createElement('span');
+          g.className = 'g';
+          g.textContent = node.textContent;
+          node.parentNode.replaceChild(g, node);
+          if (!glueEls[currentIdx]) glueEls[currentIdx] = [];
+          glueEls[currentIdx].push(g);
+        }
+      });
+    });
+  } catch (err) { /* el karaoke base sigue funcionando sin glue */ }
+  fetch(ALIGN_URL)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if (!data || !data.words) return;
+      words = data.words;
+      audio.addEventListener('timeupdate', tick);
+      audio.addEventListener('seeked', function(){ resetState(); tick(); });
+    })
+    .catch(function(){});
+  function findIdx(t){
+    if (!words || !words.length) return -1;
+    var lo = 0, hi = words.length - 1, ans = -1;
+    while (lo <= hi) { var mid = (lo + hi) >> 1; if (words[mid].s <= t) { ans = mid; lo = mid + 1; } else { hi = mid - 1; } }
+    return ans;
+  }
+  function setGlue(i, add){
+    var arr = glueEls[i]; if (!arr) return;
+    for (var k = 0; k < arr.length; k++) arr[k].classList[add ? 'add' : 'remove']('leida');
+  }
+  function resetState(){
+    for (var k = 0; k < wordEls.length; k++) {
+      if (wordEls[k]) wordEls[k].classList.remove('activa','leida');
+      setGlue(k, false);
+    }
+    lastIdx = -1;
+  }
+  function tick(){
+    if (!words) return;
+    var idx = findIdx(audio.currentTime);
+    if (idx === lastIdx) return;
+    if (idx < lastIdx) {
+      for (var i = idx + 1; i <= lastIdx; i++) {
+        if (wordEls[i]) wordEls[i].classList.remove('leida','activa');
+        setGlue(i, false);
+      }
+    } else {
+      for (var j = Math.max(0, lastIdx); j < idx; j++) {
+        if (wordEls[j]) { wordEls[j].classList.remove('activa'); wordEls[j].classList.add('leida'); }
+        setGlue(j, true);
+      }
+    }
+    if (idx >= 0 && wordEls[idx]) {
+      wordEls[idx].classList.remove('leida');
+      wordEls[idx].classList.add('activa');
+      var rect = wordEls[idx].getBoundingClientRect();
+      var vh = window.innerHeight;
+      if (rect.top < vh*0.22 || rect.bottom > vh*0.72) {
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+        if (now - lastScrollAt > 600) {
+          wordEls[idx].scrollIntoView({behavior:'smooth', block:'center'});
+          lastScrollAt = now;
+        }
+      }
+    }
+    lastIdx = idx;
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var wEl = (t && t.closest) ? t.closest('.w') : null;
+    if (!wEl) return;
+    var i = parseInt(wEl.getAttribute('data-w'), 10);
+    if (isNaN(i) || !words || !words[i]) return;
+    audio.currentTime = words[i].s;
+    if (audio.paused) { var p = audio.play(); if (p && typeof p.catch === 'function') p.catch(function(){}); }
+  });
+})();
+</script>
 </body>
 </html>

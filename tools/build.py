@@ -28,7 +28,7 @@ CHAPTERS = [
 ]
 
 # Solo este set de slugs tiene narración
-CHAPTERS_WITH_AUDIO = {"barrio-sin-dinero"}
+CHAPTERS_WITH_AUDIO = {"barrio-sin-dinero", "billetes-honestos"}
 
 PILL_DIR = Path(__file__).resolve().parent / "audio_pill"
 
