@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('ui:theme')||'sepia';if(t!=='oscuro')d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo 3: La llegada de Lucifer — La bodega de ladrillos</title>
+<style>
+:root {
+  --bg: #1c1c1c;
+  --surface: #262626;
+  --ink: #ebe9e4;
+  --ink-soft: #9a988f;
+  --rule: #3a3a38;
+  --verde: #FF7A18;
+  --font-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+:root[data-theme="sepia"]{ --bg:#f3ead6; --surface:#e9dcc0; --ink:#2f2718; --ink-soft:#6e6048; --rule:#d6c9ab; }
+:root[data-theme="claro"]{ --bg:#fbf9f5; --surface:#eeeae3; --ink:#1a1916; --ink-soft:#5d584f; --rule:#e2ddd3; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 19px; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); line-height: 1.7;
+}
+.page { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 7rem; }
+
+/* Portada / cabecera de capítulo */
+.chapter-eyebrow {
+  font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--verde); text-align: center; margin-bottom: 1.4rem;
+}
+.chapter-title {
+  font-size: 2.3rem; font-weight: 400; line-height: 1.15;
+  letter-spacing: -0.012em; text-align: center; margin-bottom: 0.8rem;
+}
+.chapter-subtitle {
+  font-size: 1rem; font-style: italic; color: var(--ink-soft);
+  text-align: center; max-width: 34rem; margin: 0 auto 2.6rem;
+}
+.ornament { text-align: center; color: var(--verde); letter-spacing: 0.5em; margin: 2rem 0 3rem; }
+
+/* Prosa */
+.prose p { margin-bottom: 1.1rem; font-size: 1.05rem; }
+.prose p.lead::first-letter {
+  font-size: 3.2rem; float: left; line-height: 0.9; padding: 0.25rem 0.7rem 0 0;
+  font-weight: 400; color: var(--verde);
+}
+.prose h2.section-subtitle {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 1.3rem; letter-spacing: 0.01em;
+  color: var(--ink); margin: 3rem 0 1rem;
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
+}
+.prose h3.mini-head {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--verde); margin: 2rem 0 0.9rem;
+}
+.prose ul { list-style: none; padding-left: 0; margin: 1rem 0 1.6rem; }
+.prose ul li {
+  position: relative; padding-left: 1.5rem; margin-bottom: 0.6rem; line-height: 1.65;
+}
+.prose ul li::before {
+  content: '·'; position: absolute; left: 0.4rem; top: -0.1em;
+  color: var(--verde); font-weight: 700; font-size: 1.4em;
+}
+.prose a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.prose a:hover { border-bottom-color: var(--verde); }
+
+.prose .pull-quote {
+  margin: 2rem 0; padding: 0.3rem 0 0.3rem 1.4rem;
+  border-left: 2px solid var(--rule);
+}
+.prose .pull-quote p { font-style: italic; margin: 0; color: var(--ink); }
+.prose blockquote.warning {
+  margin: 2rem 0; padding: 1.1rem 1.3rem;
+  background: var(--surface); border-left: 3px solid var(--verde); border-radius: 4px;
+}
+.prose blockquote.warning p { margin: 0; font-size: 0.98rem; }
+.prose hr.divider {
+  border: none; height: 1px; background: var(--rule); margin: 2.4rem 0;
+}
+.prose p.note {
+  font-size: 0.85rem; color: var(--ink-soft); font-style: italic;
+  border-top: 1px dashed var(--rule); padding-top: 0.9rem; margin-top: 2rem;
+}
+
+/* Nav entre capítulos */
+.nav-foot {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem;
+  align-items: center;
+  margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+}
+.nav-foot a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s; }
+.nav-foot a:hover { color: var(--ink); border-bottom-color: var(--verde); }
+.nav-foot .prev { text-align: left; }
+.nav-foot .idx { text-align: center; }
+.nav-foot .next { text-align: right; }
+
+/* Selector de tema flotante */
+.theme-switch {
+  position: fixed; right: 16px; bottom: 16px; z-index: 200;
+  display: flex; gap: 0.3rem; padding: 0.3rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
+  box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
+}
+.theme-switch button {
+  background: transparent; border: none; color: var(--ink-soft);
+  padding: 0.35rem 0.7rem; border-radius: 16px; font-family: var(--font-body);
+  font-size: 0.78rem; cursor: pointer; letter-spacing: 0.02em;
+}
+.theme-switch button.active { background: var(--verde); color: #fff; }
+
+@media (max-width: 640px) {
+  html { font-size: 17px; }
+  .page { padding: 3rem 1.1rem 5rem; }
+  .chapter-title { font-size: 1.8rem; }
+  .prose p.lead::first-letter { font-size: 2.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="chapter-eyebrow">La bodega de ladrillos · Capítulo 3</div>
+  <h1 class="chapter-title">La llegada de Lucifer</h1>
+  <div class="ornament">• • •</div>
+  <div class="prose">
+<h3 class="mini-head">Leyenda (se suma)</h3>
+<ul>
+<li><strong>Banco central</strong> = Lucifer</li>
+<li><strong>Gobierno</strong> = el alcalde del barrio, el que firma la ley de Lucifer</li>
+<li><strong>Curso forzoso</strong> = todos obligados a usar el billete Lucifer</li>
+<li><strong>Tasa artificial</strong> = el 6 % que impone Lucifer</li>
+<li><strong>Dinero de mentiras</strong> = recibo sin ladrillo detrás</li>
+<li><strong>Reserva fraccionaria</strong> = don Fortunato prestando los ladrillos de Luisa</li>
+<li><strong>Malas inversiones</strong> = obras a medio hacer</li>
+<li><strong>Recesión</strong> = el día que se descubre que no hay ladrillos</li>
+</ul>
+<p class="lead">Todo empieza en la alcaldía. El alcalde del barrio quiere gastar más de lo que cobra. Pero subir impuestos le cuesta votos, y pedirles ladrillos prestados a los vecinos le sale caro. Entonces se encierra con Lucifer y hacen un trato:</p>
+<p>—Yo le firmo una ley para que todo el barrio esté obligado a usar sus billetes —dice el alcalde—. Y usted, el día que yo necesite, me imprime.</p>
+<p>—Trato hecho —dice Lucifer.</p>
+<p>Al otro día, Lucifer sale a la calle con el papel firmado por el alcalde y dice tres cosas:</p>
+<ul>
+<li>"Desde hoy, el único billete que vale en el barrio es el billete Lucifer. Se acabaron el billete Fortunato y el billete Aurelio. Y todo el mundo está obligado a recibir el mío."</li>
+<li>"El precio de esperar ya no lo deciden los vecinos. Lo decido yo: 6 %."</li>
+<li>"Y ustedes, don Fortunato y don Aurelio, tranquilos. Presten lo que quieran. Si un día la gente viene toda junta por sus ladrillos, yo imprimo billetes y los rescato. Eso sí, recuerden: solo pueden prestar mis billetes, porque el billete Fortunato y el billete Aurelio ahora son ilegales. ¡Muajajajá!"</li>
+</ul>
+<p>Con eso, don Fortunato ya puede hacer trampa sin que se note. Don Aurelio ya no puede ir a cobrarle ladrillos a don Fortunato, porque los dos manejan el mismo billete Lucifer.</p>
+<p>¿Y cómo hace Lucifer para que el precio de esperar sea 6 %? No le basta con decirlo. Lo impone con la máquina. Como puede crear de la nada todos los billetes Lucifer que quiera, les dice a don Fortunato y a don Aurelio: "Yo les presto todos los billetes Lucifer que necesiten, al 5 %". Ellos los prestan a los constructores al 6 % y se ganan su punto, porque no les queda otra.</p>
+<p>¿Y por qué nadie cobra el 10 % de antes? Porque si don Fortunato cobra 10 %, don Aurelio va donde Lucifer, saca billetes Lucifer al 5 %, presta al 6 % y le quita todos los clientes. Y a Lucifer nunca se le acaban los billetes Lucifer: los hace de la nada. Así, el precio de esperar ya no sale de la paciencia de los vecinos. Sale de la máquina de Lucifer.</p>
+<p>Ahí cambia todo. Lucifer imprime 400 mil billetes Lucifer que no tienen ningún ladrillo detrás y se los presta a don Fortunato al 5 % para que él los preste al 6 %. Y don Fortunato, ya sin miedo, también presta los 100 mil ladrillos de Luisa, que ella le pagó para que se los cuidara. Eso es robarle, aunque ella no se entere.</p>
+<p>Fíjese en lo que pasó. En la bodega sigue habiendo un millón de ladrillos, ni uno más. Pero en la calle andan recibos prestados como si hubiera 1,4 millones.</p>
+<p>Ahora, ¿qué ven los constructores? Prestar está al 6 %. Esa es la señal de que el barrio está lleno de ladrillos guardados y la gente quiere esperar. Al 6 % a todos les sirve. Jensen, que al 10 % se quedaba por fuera, arranca su fábrica de chips. Y Elon, Sam y Dario, viendo ladrillos tan baratos, agrandan sus obras. Entre todos arrancan obras que necesitan 1,4 millones de ladrillos.</p>
+<p>Pero es mentira. <strong>Nadie</strong> ahorró más. Al contrario: con el 6 %, a Carlos y a Francisco ya no les sirve prestar, porque ellos prestaban desde el 7 % y el 9 %. Ahorran menos y gastan más.</p>
+<p>Todos salen a comprar ladrillos al mismo tiempo, y los ladrillos se ponen caros. Las obras van bien al comienzo. Todo el barrio siente que hay dinero, empleo y movimiento. Ese es el "auge".</p>
+<p>Pero solo existe un millón. A mitad de camino se acaban. Quedan obras sin techo por todo el barrio: las <strong>malas inversiones</strong>. La fábrica de Jensen es la más clara: con la tasa natural nunca se habría arrancado.</p>
+<p>Y el día que Luisa va por sus 100 mil ladrillos, no están. Se corre la voz, todo el mundo corre a la bodega a cambiar sus recibos, y no alcanza para todos. Ese es el día que se descubre que no había ladrillos: <strong>la recesión</strong>.</p>
+<p>Lucifer tiene dos salidas:</p>
+<ul>
+<li><strong>Imprimir más recibos.</strong> Rescata a don Fortunato, pero los precios se disparan y el hueco se hace más grande.</li>
+<li><strong>Parar.</strong> Las obras se frenan, los obreros quedan sin trabajo y las obras se quedan a medio hacer.</li>
+</ul>
+<p>La recesión no la causó el que paró. La causó el recibo falso. La recesión es el momento en que el barrio se entera de la verdad y empieza a corregir.</p>
+<p>¿Y quién paga? Luisa, que pagó por seguridad y perdió sus ladrillos. Hernando, Carlos y Francisco, que reciben recibos que ya compran menos. Y el obrero que se quedó sin trabajo. Lucifer no pierde nada.</p>
+<p>Fíjese en la diferencia. Don Fortunato, solo, podía ser honesto: así fue en el capítulo 2. Y si algún día prestaba lo ajeno, don Aurelio lo pillaba y quebraba. Con Lucifer detrás, ya no quiebra: lo rescatan. El mal no es la bodega. El mal es el que fabrica recibos de la nada y obliga a todos a usarlos.</p>
+<p>Detrás de cada crisis está lo mismo: alguien prestó ladrillos que no existían.</p>
+  </div>
+  <nav class="nav-foot">
+    <a class="prev" href="billetes-honestos.html">← Los billetes honestos</a>
+    <a class="idx" href="index.html">Índice</a>
+    <a class="next" href="alcalde-kirchner.html">Lucifer le presta al alcalde Kirchner →</a>
+  </nav>
+</div>
+
+<div class="theme-switch" role="group" aria-label="Tema">
+  <button type="button" data-theme-set="oscuro">Oscuro</button>
+  <button type="button" data-theme-set="sepia">Sepia</button>
+  <button type="button" data-theme-set="claro">Claro</button>
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('[data-theme-set]');
+  function sync(){
+    var cur = localStorage.getItem('ui:theme') || 'sepia';
+    btns.forEach(function(b){ b.classList.toggle('active', b.dataset.themeSet === cur); });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.themeSet;
+      try { localStorage.setItem('ui:theme', t); } catch(e){}
+      if (t === 'oscuro') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      sync();
+    });
+  });
+  sync();
+})();
+</script>
+
+</body>
+</html>

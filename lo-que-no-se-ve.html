@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('ui:theme')||'sepia';if(t!=='oscuro')d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo 5: Lo que no se ve — La bodega de ladrillos</title>
+<style>
+:root {
+  --bg: #1c1c1c;
+  --surface: #262626;
+  --ink: #ebe9e4;
+  --ink-soft: #9a988f;
+  --rule: #3a3a38;
+  --verde: #FF7A18;
+  --font-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+:root[data-theme="sepia"]{ --bg:#f3ead6; --surface:#e9dcc0; --ink:#2f2718; --ink-soft:#6e6048; --rule:#d6c9ab; }
+:root[data-theme="claro"]{ --bg:#fbf9f5; --surface:#eeeae3; --ink:#1a1916; --ink-soft:#5d584f; --rule:#e2ddd3; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 19px; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); line-height: 1.7;
+}
+.page { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 7rem; }
+
+/* Portada / cabecera de capítulo */
+.chapter-eyebrow {
+  font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--verde); text-align: center; margin-bottom: 1.4rem;
+}
+.chapter-title {
+  font-size: 2.3rem; font-weight: 400; line-height: 1.15;
+  letter-spacing: -0.012em; text-align: center; margin-bottom: 0.8rem;
+}
+.chapter-subtitle {
+  font-size: 1rem; font-style: italic; color: var(--ink-soft);
+  text-align: center; max-width: 34rem; margin: 0 auto 2.6rem;
+}
+.ornament { text-align: center; color: var(--verde); letter-spacing: 0.5em; margin: 2rem 0 3rem; }
+
+/* Prosa */
+.prose p { margin-bottom: 1.1rem; font-size: 1.05rem; }
+.prose p.lead::first-letter {
+  font-size: 3.2rem; float: left; line-height: 0.9; padding: 0.25rem 0.7rem 0 0;
+  font-weight: 400; color: var(--verde);
+}
+.prose h2.section-subtitle {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 1.3rem; letter-spacing: 0.01em;
+  color: var(--ink); margin: 3rem 0 1rem;
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
+}
+.prose h3.mini-head {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--verde); margin: 2rem 0 0.9rem;
+}
+.prose ul { list-style: none; padding-left: 0; margin: 1rem 0 1.6rem; }
+.prose ul li {
+  position: relative; padding-left: 1.5rem; margin-bottom: 0.6rem; line-height: 1.65;
+}
+.prose ul li::before {
+  content: '·'; position: absolute; left: 0.4rem; top: -0.1em;
+  color: var(--verde); font-weight: 700; font-size: 1.4em;
+}
+.prose a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.prose a:hover { border-bottom-color: var(--verde); }
+
+.prose .pull-quote {
+  margin: 2rem 0; padding: 0.3rem 0 0.3rem 1.4rem;
+  border-left: 2px solid var(--rule);
+}
+.prose .pull-quote p { font-style: italic; margin: 0; color: var(--ink); }
+.prose blockquote.warning {
+  margin: 2rem 0; padding: 1.1rem 1.3rem;
+  background: var(--surface); border-left: 3px solid var(--verde); border-radius: 4px;
+}
+.prose blockquote.warning p { margin: 0; font-size: 0.98rem; }
+.prose hr.divider {
+  border: none; height: 1px; background: var(--rule); margin: 2.4rem 0;
+}
+.prose p.note {
+  font-size: 0.85rem; color: var(--ink-soft); font-style: italic;
+  border-top: 1px dashed var(--rule); padding-top: 0.9rem; margin-top: 2rem;
+}
+
+/* Nav entre capítulos */
+.nav-foot {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem;
+  align-items: center;
+  margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+}
+.nav-foot a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s; }
+.nav-foot a:hover { color: var(--ink); border-bottom-color: var(--verde); }
+.nav-foot .prev { text-align: left; }
+.nav-foot .idx { text-align: center; }
+.nav-foot .next { text-align: right; }
+
+/* Selector de tema flotante */
+.theme-switch {
+  position: fixed; right: 16px; bottom: 16px; z-index: 200;
+  display: flex; gap: 0.3rem; padding: 0.3rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
+  box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
+}
+.theme-switch button {
+  background: transparent; border: none; color: var(--ink-soft);
+  padding: 0.35rem 0.7rem; border-radius: 16px; font-family: var(--font-body);
+  font-size: 0.78rem; cursor: pointer; letter-spacing: 0.02em;
+}
+.theme-switch button.active { background: var(--verde); color: #fff; }
+
+@media (max-width: 640px) {
+  html { font-size: 17px; }
+  .page { padding: 3rem 1.1rem 5rem; }
+  .chapter-title { font-size: 1.8rem; }
+  .prose p.lead::first-letter { font-size: 2.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="chapter-eyebrow">La bodega de ladrillos · Capítulo 5</div>
+  <h1 class="chapter-title">Lo que no se ve</h1>
+  <div class="ornament">• • •</div>
+  <div class="prose">
+<p class="lead">Al estilo de Bastiat: lo que se ve, lo que no se ve, quién gana, quién paga y la idea para recordar. Tres fases: la fiesta, la inflación (dolor escondido) y el ajuste (dolor visible). Las dos últimas duelen; el ajuste no crea el costo, lo destapa.</p>
+<h2 class="section-subtitle">Fase 1: la fiesta de Lucifer</h2>
+<h3 class="mini-head">Lo que se ve</h3>
+<ul>
+<li>Obras por todo el barrio y empleo para todos.</li>
+<li>Prestar sale baratísimo, al 6 %.</li>
+<li>El alcalde hace obras y regala cosas sin subir impuestos.</li>
+<li>Todo el mundo dice: "el barrio está creciendo".</li>
+</ul>
+<h3 class="mini-head">Lo que no se ve, según quién lo sufre</h3>
+<ul>
+<li><strong>Luisa:</strong> pagó para que le cuidaran sus 100 mil ladrillos, y los prestaron sin permiso. Además, sus recibos compran cada mes menos mercado.</li>
+<li><strong>Hernando, Carlos y Francisco:</strong> les pagan su interés en recibos que valen menos. Esperaron un año para recibir menos de lo que entregaron.</li>
+<li><strong>Carlos y Francisco, otra vez:</strong> al 6 % dejan de ahorrar. Lo que no se ve es que el barrio va a tener menos ladrillos de verdad el año que viene.</li>
+<li><strong>Los constructores:</strong> arrancan obras que nunca se van a poder terminar. Sus ladrillos y su trabajo quedan enterrados en obras sin techo.</li>
+<li><strong>Los obreros:</strong> dejan oficios que sí servían para irse a la obra, que paga bien. No saben que ese trabajo tiene fecha de vencimiento.</li>
+<li><strong>El que recibe los recibos de último</strong> (el jubilado, el de sueldo fijo): los precios le suben antes de que le suba el ingreso.</li>
+<li><strong>Don Aurelio:</strong> era honesto y lo sacaron del negocio por ley.</li>
+<li><strong>Las obras que nunca existieron:</strong> con señales honestas se habrían terminado las tres obras de Elon, Sam y Dario. Con la mentira se arrancan cuatro, más grandes, y no se termina ninguna.</li>
+<li><strong>Todo el barrio:</strong> el 6 % era el semáforo, y estaba dañado. Nadie sabe ya cuántos ladrillos hay de verdad.</li>
+</ul>
+<p><strong>Quién gana:</strong> Lucifer. El alcalde, que gasta sin pedir permiso a nadie. Don Fortunato, que presta lo ajeno y sabe que lo rescatan. Y los primeros que reciben los recibos nuevos, que compran antes de que suban los precios.</p>
+<p><strong>Quién paga:</strong> Luisa, los ahorradores, el de sueldo fijo, el jubilado, y más adelante los obreros.</p>
+<p><strong>Para recordar:</strong> la fiesta la ve todo el mundo. La cuenta llega después, y le llega a usted.</p>
+<p class="note"><strong>Respaldo:</strong> §15.4 (malas inversiones; analogía de los ladrillos de Mises: 120 casas arrancadas, ninguna terminada), §16.2 (gasto financiado «mediante impuestos, ya sea directos o a través de la inflación»; «La devaluación del ahorro reduce el incentivo para ahorrar»), §13.3 y §15.2 (los primeros en recibir el dinero nuevo ganan), PB cap. 5 (preferencia temporal). Aplicación nuestra: los obreros que dejan oficios y don Aurelio sacado del negocio.</p>
+<h2 class="section-subtitle">Fase 2: la fiesta se alarga y llega la inflación (dolor escondido)</h2>
+<p>Las obras a medio hacer empiezan a pedir más ladrillos, y no hay. Para que la fiesta no pare, Lucifer imprime más recibos. Y el alcalde, que ya se acostumbró, le pide más todavía.</p>
+<h3 class="mini-head">Lo que se ve</h3>
+<ul>
+<li>Los precios suben cada semana.</li>
+<li>A la gente le suben el sueldo, y siente que tiene más recibos en el bolsillo.</li>
+<li>El alcalde dice que la culpa es del tendero, que es un especulador, y le pone precios máximos.</li>
+</ul>
+<h3 class="mini-head">Lo que no se ve, según quién lo sufre</h3>
+<ul>
+<li><strong>Hernando:</strong> ahorró toda la vida para la vejez, y sus recibos se derriten. El más paciente del barrio es el más castigado.</li>
+<li><strong>Luisa:</strong> paga por guardar unos recibos que cada mes compran menos.</li>
+<li><strong>Carlos y Francisco:</strong> aprenden la lección. Guardar recibos es de bobos. Corren a gastar o a cambiarlos por algo que no pierda valor. Todo el barrio se vuelve impaciente, y nadie ahorra para el futuro.</li>
+<li><strong>El obrero:</strong> le suben el sueldo, pero siempre detrás de los precios. Cada mes el mercado le alcanza para menos.</li>
+<li><strong>El jubilado y el más pobre:</strong> no tienen cómo defenderse. No tienen dólares, ni casas, ni ladrillos guardados. Solo recibos.</li>
+<li><strong>El tendero:</strong> no subió los precios por maldad. Le tocaba reponer la mercancía más cara. Y encima lo culpan.</li>
+<li><strong>Los constructores:</strong> ya no pueden hacer cuentas. Si los precios cambian cada semana, nadie sabe si una obra va a dar ganancia o pérdida. Nadie se le mide a nada de largo plazo.</li>
+</ul>
+<p><strong>Quién gana:</strong> Lucifer y el alcalde, que siguen gastando, y el que debe mucho, porque su deuda se derrite.</p>
+<p><strong>Quién paga:</strong> el ahorrador, el de sueldo fijo, el jubilado y el más pobre. Sin votación y sin recibo de impuesto.</p>
+<p><strong>Argentina:</strong> así se llegó a 2023, al borde de la hiperinflación. Inflación de 211,4 % en el año y de 25,5 % solo en diciembre, la más alta en 33 años (INDEC; <a href="https://chequeado.com/el-explicador/la-inflacion-de-diciembre-fue-del-255-y-cerro-el-2023-en-2114-los-valores-mas-altos-en-3-decadas/" target="_blank" rel="noopener">Chequeado</a>). La pobreza, en 41,7 % (INDEC, 2.º semestre de 2023).</p>
+<p><strong>Para recordar:</strong> la inflación también es un ajuste. Solo que lo paga usted, en la caja del supermercado, sin que nadie se lo anuncie.</p>
+<p class="note"><strong>Respaldo:</strong> §16.2 (gasto financiado «mediante impuestos, ya sea directos o a través de la inflación»; «La devaluación del ahorro reduce el incentivo para ahorrar»), PB cap. 5 (el dinero que pierde valor sube la preferencia temporal), §15.4 (el libro compara la tasa manipulada con los precios máximos). Aplicación nuestra: el tendero culpado, el deudor que gana.</p>
+<h2 class="section-subtitle">Fase 3: el ajuste (dolor visible)</h2>
+<p>Llega un alcalde nuevo y dice: "No más recibos de Lucifer. Gasto solo lo que cobro". Lucifer deja de imprimir para él.</p>
+<h3 class="mini-head">Lo que se ve</h3>
+<ul>
+<li>Las obras se paran. Quedan obras sin techo por todo el barrio.</li>
+<li>Empresas que cierran y obreros sin trabajo.</li>
+<li>El barrio produce menos: la recesión.</li>
+<li>La gente grita: "¡el ajuste es cruel!".</li>
+</ul>
+<h3 class="mini-head">Lo que no se ve, según quién lo sufre</h3>
+<ul>
+<li><strong>Las obras sin techo:</strong> ya estaban perdidas desde la fiesta. El ajuste no las dañó. Solo dejó de echarles ladrillos que no existían.</li>
+<li><strong>Los ladrillos que quedan:</strong> salen de las obras imposibles y van a las que sí se pueden terminar. Mientras más pronto se pare, más obras se salvan.</li>
+<li><strong>El obrero de la obra sin techo:</strong> pierde su trabajo, y eso duele de verdad. Pero ese trabajo dependía de ladrillos que no existían. Si la fiesta seguía, lo perdía igual, más tarde y con un mercado mucho más caro.</li>
+<li><strong>Hernando y Luisa:</strong> sus recibos dejan de derretirse. Por primera vez en años, ahorrar vuelve a servir.</li>
+<li><strong>El más pobre:</strong> sufre al comienzo, cuando todo se frena. Pero es el primero que gana cuando los precios dejan de subir cada semana.</li>
+<li><strong>Lucifer y el alcalde:</strong> pierden la máquina de gastar sin que nadie lo note.</li>
+</ul>
+<p><strong>Quién paga:</strong> los que vivían de las obras que no debieron existir: sus dueños y sus trabajadores. Y todo el barrio, mientras dura la recesión.</p>
+<p><strong>Quién gana:</strong> el ahorrador, el de sueldo fijo y el que produce lo que la gente sí necesita.</p>
+<p><strong>Argentina:</strong> en 2024 Milei dejó de pedirle recibos a Lucifer y tuvo superávit desde el primer mes. La economía cayó 1,7 % ese año, y la pobreza saltó a 52,9 % en el primer semestre de 2024 antes de bajar. La inflación pasó de 211,4 % en 2023 a 31,9 % anual en noviembre de 2026. Hoy crece lo que compite (minería, agro, energía) y cae lo que vivía protegido o pagado por el Estado.</p>
+<p>Y ojo con 2026. La economía cayó 1 % en el segundo trimestre y 1,6 % en el tercero, pero después de crecer 4,4 % en 2025. A eso no se le puede echar toda la culpa a la herencia. La alerta de verdad es otra: la inversión cayó 11,3 % en un año. La pobreza volvió a subir, de 28,2 % a 32,3 %.</p>
+<h3 class="mini-head">Un capítulo aparte: la fiebre del crédito, y luego la mora</h3>
+<p>Cuando Lucifer deja de imprimirle al alcalde, don Fortunato y don Aurelio se quedan sin su mejor cliente. Antes le prestaban al alcalde. Ahora tienen que salir a buscar vecinos.</p>
+<p>Y salen con entusiasmo. Préstamos para la moto, para la nevera, para la casa. Como los precios ya no se derriten cada mes, la gente se anima a endeudarse.</p>
+<p>Pero don Fortunato y don Aurelio llevaban años sin prestarles a los vecinos, y no saben bien a quién le están prestando. Después sube el precio de esperar, y las cuotas pesan más de lo que la gente calculó. A algunos, además, les baja el trabajo, porque su empresa vivía del alcalde. No alcanzan a pagar: eso es la mora.</p>
+<p>Ojo: esta parte no es herencia. Es de este gobierno. En Argentina el crédito creció 54 % real en 2024; en 2025 subieron las tasas, y la mora de las familias pasó de 2,6 % a 9,3 %.</p>
+<p><strong>Para recordar:</strong> el ajuste no crea el costo. Lo destapa. La factura se firmó en la fiesta, y la inflación ya la estaba cobrando a escondidas.</p>
+<p class="note"><strong>Respaldo:</strong> §15.4 (Mises, ladrillos: «Si el empresario se da cuenta del problema en una etapa temprana, el capital desperdiciado en empezar a construir las ciento veinte casas podría ser muy poco, y un nuevo contratista podría tomar los ladrillos restantes y utilizarlos para producir noventa casas»). Datos de Argentina ya verificados (INDEC) en analisis-crisis y posturas. Aplicación nuestra: el obrero que lo perdía igual, el más pobre que gana primero cuando para la inflación.</p>
+  </div>
+  <nav class="nav-foot">
+    <a class="prev" href="alcalde-kirchner.html">← Lucifer le presta al alcalde Kirchner</a>
+    <a class="idx" href="index.html">Índice</a>
+    <a class="next" href="miedo-vuelva-lucifer.html">El miedo a que vuelva Lucifer →</a>
+  </nav>
+</div>
+
+<div class="theme-switch" role="group" aria-label="Tema">
+  <button type="button" data-theme-set="oscuro">Oscuro</button>
+  <button type="button" data-theme-set="sepia">Sepia</button>
+  <button type="button" data-theme-set="claro">Claro</button>
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('[data-theme-set]');
+  function sync(){
+    var cur = localStorage.getItem('ui:theme') || 'sepia';
+    btns.forEach(function(b){ b.classList.toggle('active', b.dataset.themeSet === cur); });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.themeSet;
+      try { localStorage.setItem('ui:theme', t); } catch(e){}
+      if (t === 'oscuro') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      sync();
+    });
+  });
+  sync();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('ui:theme')||'sepia';if(t!=='oscuro')d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo 1: Un barrio sin dinero, solo ladrillos — La bodega de ladrillos</title>
+<style>
+:root {
+  --bg: #1c1c1c;
+  --surface: #262626;
+  --ink: #ebe9e4;
+  --ink-soft: #9a988f;
+  --rule: #3a3a38;
+  --verde: #FF7A18;
+  --font-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+:root[data-theme="sepia"]{ --bg:#f3ead6; --surface:#e9dcc0; --ink:#2f2718; --ink-soft:#6e6048; --rule:#d6c9ab; }
+:root[data-theme="claro"]{ --bg:#fbf9f5; --surface:#eeeae3; --ink:#1a1916; --ink-soft:#5d584f; --rule:#e2ddd3; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 19px; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); line-height: 1.7;
+}
+.page { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 7rem; }
+
+/* Portada / cabecera de capítulo */
+.chapter-eyebrow {
+  font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--verde); text-align: center; margin-bottom: 1.4rem;
+}
+.chapter-title {
+  font-size: 2.3rem; font-weight: 400; line-height: 1.15;
+  letter-spacing: -0.012em; text-align: center; margin-bottom: 0.8rem;
+}
+.chapter-subtitle {
+  font-size: 1rem; font-style: italic; color: var(--ink-soft);
+  text-align: center; max-width: 34rem; margin: 0 auto 2.6rem;
+}
+.ornament { text-align: center; color: var(--verde); letter-spacing: 0.5em; margin: 2rem 0 3rem; }
+
+/* Prosa */
+.prose p { margin-bottom: 1.1rem; font-size: 1.05rem; }
+.prose p.lead::first-letter {
+  font-size: 3.2rem; float: left; line-height: 0.9; padding: 0.25rem 0.7rem 0 0;
+  font-weight: 400; color: var(--verde);
+}
+.prose h2.section-subtitle {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 1.3rem; letter-spacing: 0.01em;
+  color: var(--ink); margin: 3rem 0 1rem;
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
+}
+.prose h3.mini-head {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--verde); margin: 2rem 0 0.9rem;
+}
+.prose ul { list-style: none; padding-left: 0; margin: 1rem 0 1.6rem; }
+.prose ul li {
+  position: relative; padding-left: 1.5rem; margin-bottom: 0.6rem; line-height: 1.65;
+}
+.prose ul li::before {
+  content: '·'; position: absolute; left: 0.4rem; top: -0.1em;
+  color: var(--verde); font-weight: 700; font-size: 1.4em;
+}
+.prose a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.prose a:hover { border-bottom-color: var(--verde); }
+
+.prose .pull-quote {
+  margin: 2rem 0; padding: 0.3rem 0 0.3rem 1.4rem;
+  border-left: 2px solid var(--rule);
+}
+.prose .pull-quote p { font-style: italic; margin: 0; color: var(--ink); }
+.prose blockquote.warning {
+  margin: 2rem 0; padding: 1.1rem 1.3rem;
+  background: var(--surface); border-left: 3px solid var(--verde); border-radius: 4px;
+}
+.prose blockquote.warning p { margin: 0; font-size: 0.98rem; }
+.prose hr.divider {
+  border: none; height: 1px; background: var(--rule); margin: 2.4rem 0;
+}
+.prose p.note {
+  font-size: 0.85rem; color: var(--ink-soft); font-style: italic;
+  border-top: 1px dashed var(--rule); padding-top: 0.9rem; margin-top: 2rem;
+}
+
+/* Nav entre capítulos */
+.nav-foot {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem;
+  align-items: center;
+  margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+}
+.nav-foot a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s; }
+.nav-foot a:hover { color: var(--ink); border-bottom-color: var(--verde); }
+.nav-foot .prev { text-align: left; }
+.nav-foot .idx { text-align: center; }
+.nav-foot .next { text-align: right; }
+
+/* Selector de tema flotante */
+.theme-switch {
+  position: fixed; right: 16px; bottom: 16px; z-index: 200;
+  display: flex; gap: 0.3rem; padding: 0.3rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
+  box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
+}
+.theme-switch button {
+  background: transparent; border: none; color: var(--ink-soft);
+  padding: 0.35rem 0.7rem; border-radius: 16px; font-family: var(--font-body);
+  font-size: 0.78rem; cursor: pointer; letter-spacing: 0.02em;
+}
+.theme-switch button.active { background: var(--verde); color: #fff; }
+
+@media (max-width: 640px) {
+  html { font-size: 17px; }
+  .page { padding: 3rem 1.1rem 5rem; }
+  .chapter-title { font-size: 1.8rem; }
+  .prose p.lead::first-letter { font-size: 2.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="chapter-eyebrow">La bodega de ladrillos · Capítulo 1</div>
+  <h1 class="chapter-title">Un barrio sin dinero, solo ladrillos</h1>
+  <div class="ornament">• • •</div>
+  <div class="prose">
+<h3 class="mini-head">Leyenda</h3>
+<ul>
+<li><strong>Ahorro</strong> = ladrillos</li>
+<li><strong>Banco</strong> = bodega</li>
+<li><strong>Banco comercial</strong> = don Fortunato, el dueño de la bodega (puede ser honesto)</li>
+<li><strong>Ahorradores</strong> = los que guardan ladrillos</li>
+<li><strong>Empresarios</strong> = los que construyen</li>
+<li><strong>Inversiones</strong> = obras (fábricas, laboratorios, centros de datos)</li>
+<li><strong>Tasa de interés</strong> = los 10 ladrillos de más por cada 100 (el precio de esperar)</li>
+<li><strong>Preferencia temporal</strong> = qué tanto prefiere uno tener las cosas ya en vez de esperar</li>
+<li><strong>Depósito</strong> = ladrillos guardados que nadie puede prestar</li>
+</ul>
+<p class="lead">Haga de cuenta que en su barrio no existe el dinero. Lo que la gente guarda son ladrillos, y con ladrillos se levanta todo: casas, fábricas, laboratorios.</p>
+<p>Don Fortunato tiene una bodega, y en la bodega hay un millón de ladrillos. Son de cuatro vecinos:</p>
+<ul>
+<li><strong>Hernando</strong> guardó 400 mil. Es el más paciente: los está guardando para la vejez.</li>
+<li><strong>Carlos</strong> guardó 300 mil.</li>
+<li><strong>Francisco</strong> guardó 200 mil.</li>
+<li><strong>Luisa</strong> guardó 100 mil. Es la menos paciente: quiere tener sus ladrillos a la mano para cualquier eventualidad.</li>
+</ul>
+<p>Hernando, Carlos y Francisco no necesitan esos ladrillos este año, así que los dejan en la bodega para que don Fortunato se los preste a los que quieren construir ya.</p>
+<p>Luisa es distinta. Ella no presta: hace un <strong>depósito</strong>. Deja sus ladrillos guardados, siguen siendo de ella y los puede sacar el día que quiera. Don Fortunato se los cuida, pero no los puede tocar ni prestar. Y a diferencia del resto, Luisa no recibe nada: le <strong>paga</strong> a don Fortunato unos ladrillos por guardárselos, como quien paga un parqueadero. Paga por la seguridad.</p>
+<p>Pero nadie entrega sus ladrillos gratis. Si Hernando presta 100 hoy, quiere que le devuelvan más dentro de un año. Lo que le pagan de más es el precio de esperar.</p>
+<p>Y aquí viene lo bueno: cada uno de los tres que prestan tiene su propio número, desde cuánto le sirve prestar. ¿Y qué mueve ese número? Qué tan urgente es para cada uno tener las cosas ya.</p>
+<ul>
+<li><strong>Hernando</strong> tiene 400 mil ladrillos y no le falta nada hoy. Lo que quiere es estar tranquilo en la vejez. Esperar le cuesta poco, así que le basta un 5 % para prestar.</li>
+<li><strong>Carlos</strong> está tranquilo, pero tiene planes para el taller: presta desde el 7 %.</li>
+<li><strong>Francisco</strong> ya piensa en remodelar la tienda: presta desde el 9 %.</li>
+<li>Y <strong>Luisa</strong>, ya lo vimos, no presta a ningún precio por ahora. Prefiere tenerlos a la mano.</li>
+</ul>
+<p>Y ese número no es fijo. Cambia con la vida de cada uno: una urgencia, un hijo que nace, un susto de salud, o el miedo a que mañana alguien le quite lo suyo. El que tiene de sobra y vive seguro espera más fácil. El que vive con el agua al cuello, o con miedo a perderlo todo, quiere todo ya.</p>
+<p>Al otro lado están los que quieren construir. Ellos también tienen su número: cuánto les rinde su obra. Nadie paga por un préstamo más de lo que le va a dejar lo que construye.</p>
+<p>Pongámosles cara conocida. Haga de cuenta que en este barrio viven los jefes de las empresas de inteligencia artificial (es un supuesto, las cifras son inventadas):</p>
+<ul>
+<li><strong>Elon</strong> quiere 300 mil ladrillos para una fábrica de carros que le rinde 20 %.</li>
+<li><strong>Sam</strong> quiere 300 mil para un centro de datos que le rinde 15 %.</li>
+<li><strong>Dario</strong> quiere 300 mil para un laboratorio que le rinde 12 %.</li>
+<li><strong>Jensen</strong> quiere 400 mil para una fábrica de chips que le rinde 8 %.</li>
+</ul>
+<p>Ahora, miremos cómo se busca el precio:</p>
+<ul>
+<li><strong>Si prestar estuviera al 7 %:</strong> solo prestan Hernando y Carlos, 700 mil ladrillos. Pero a ese precio piden los cuatro constructores, 1,3 millones. Faltan ladrillos, y los que quieren construir ofrecen más. El precio sube.</li>
+<li><strong>Si estuviera al 13 %:</strong> prestan los tres, 900 mil. Pero a ese precio solo les sirve a Elon y a Sam, 600 mil. Sobran ladrillos, y los vecinos aceptan cobrar menos. El precio baja.</li>
+<li><strong>Al 10 %:</strong> prestan los tres, 900 mil. Y piden Elon, Sam y Dario, justo 900 mil. Jensen se queda por fuera, porque su obra rinde menos de lo que cuesta esperar. Ahí se cuadra.</li>
+</ul>
+<p>Ese 10 % no lo decidió nadie. Flota: sube cuando faltan ladrillos y baja cuando sobran, hasta que lo que unos quieren prestar es igual a lo que otros quieren pedir. Y es uno solo para todos, como el precio de la papa en la plaza.</p>
+<p>Esa es la tasa natural: el punto donde se cruzan la paciencia de los que guardan y lo que rinden las obras de los que construyen.</p>
+<p>Y la paciencia cambia con la vida. Si a Carlos se le daña la máquina del taller, ya no presta ni al 10 %: ahora solo prestaría al 15 %. Saca sus 300 mil. Quedan menos ladrillos para prestar, y el precio de esperar sube. Si en cambio Francisco se jubila tranquilo y se vuelve más paciente, presta más, y el precio baja.</p>
+<p>Más paciencia, tasa más baja. Menos paciencia, tasa más alta. Y siempre con ladrillos de verdad detrás.</p>
+<p>En la bodega hay un millón de ladrillos, pero los 100 mil de Luisa no se tocan. Con los 900 mil prestados alcanza para la fábrica de carros de Elon, el centro de datos de Sam y el laboratorio de Dario. Ni una obra más. La fábrica de chips de Jensen se queda esperando. <strong>Nadie</strong> puede construir más, porque los ladrillos que hay son los que hay. Y todo el mundo lo ve, porque los ladrillos están ahí.</p>
+<p>Detrás de cada préstamo tiene que haber algo real que alguien dejó de usar.</p>
+  </div>
+  <nav class="nav-foot">
+    <span class="prev"></span>
+    <a class="idx" href="index.html">Índice</a>
+    <a class="next" href="billetes-honestos.html">Los billetes honestos →</a>
+  </nav>
+</div>
+
+<div class="theme-switch" role="group" aria-label="Tema">
+  <button type="button" data-theme-set="oscuro">Oscuro</button>
+  <button type="button" data-theme-set="sepia">Sepia</button>
+  <button type="button" data-theme-set="claro">Claro</button>
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('[data-theme-set]');
+  function sync(){
+    var cur = localStorage.getItem('ui:theme') || 'sepia';
+    btns.forEach(function(b){ b.classList.toggle('active', b.dataset.themeSet === cur); });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.themeSet;
+      try { localStorage.setItem('ui:theme', t); } catch(e){}
+      if (t === 'oscuro') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      sync();
+    });
+  });
+  sync();
+})();
+</script>
+
+</body>
+</html>
