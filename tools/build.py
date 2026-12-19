@@ -369,9 +369,13 @@ body {
 
 @media (max-width: 640px) {
   html { font-size: 17px; }
-  .page { padding: 3rem 1.1rem 5rem; }
-  .chapter-title { font-size: 1.8rem; }
-  .prose p.lead::first-letter { font-size: 2.5rem; }
+  .page { padding: 3rem 1.1rem 9.5rem; }   /* aire para que los botones flotantes no tapen la navegación */
+  .chapter-title { font-size: 1.9rem; }
+  .chapter-eyebrow { font-size: 0.86rem; letter-spacing: 0.16em; }
+  .chapter-subtitle { font-size: 1.2rem; }
+  .prose p { font-size: 1.3rem; line-height: 1.6; }   /* ~22 px: lectura cómoda en el celular */
+  .prose p.lead::first-letter { font-size: 3.2rem; }
+  .nav-foot { font-size: 1rem; }
 }
 
 /* ===== Botón flotante «Leyenda» + modal ===== */
@@ -743,6 +747,12 @@ def build_index():
   border-bottom: 1px solid transparent; transition: border-color 0.2s;
 }
 .cap a.titulo:hover { border-bottom-color: var(--verde); }
+@media (max-width: 640px) {
+  .intro { font-size: 1.2rem; }
+  .cover .autor, .bloque-tit { font-size: 0.86rem; letter-spacing: 0.14em; }
+  .cap .num { font-size: 1rem; }
+  .cap a.titulo { font-size: 1.3rem; }
+}
 """
     modal = build_glossary_modal_html(current_num=None)
     full_html = page_html(COVER_TITLE, body, modal).replace(
