@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construye el libro «La bodega de ladrillos: la crisis argentina»
+"""Construye el libro «El reino de los ladrillos de papel»
 desde /Users/juank4835/Downloads/Crisis argentina.md.
 
 Sin audio ni karaoke. Solo lectura, tema sepia/oscuro/claro.
@@ -13,8 +13,7 @@ SOURCE_MD = Path("/Users/juank4835/Downloads/Crisis argentina.md")
 NARRATED_MD = Path("/Users/juank4835/Downloads/bodega-narrada.md")
 OUT = Path(__file__).resolve().parent.parent
 
-BOOK_TITLE = "La bodega de ladrillos"   # pestaña y encabezado de los capítulos
-COVER_TITLE = "El reino de los ladrillos de papel"   # portada (index.html)
+BOOK_TITLE = "El reino de los ladrillos de papel"
 BOOK_SUBTITLE = "La historia de cómo un reino entero perdió su libertad sin darse cuenta"
 BOOK_KICKER = "Lectura narrada en ocho capítulos"
 BOOK_AUTHOR = "Juan Camilo · 19-dic-2026"
@@ -677,7 +676,7 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info,
                   eyebrow=None, current_num=None):
     """prev_info / next_info son None o (href, label).
 
-    eyebrow: texto del chapter-eyebrow; por defecto «La bodega de ladrillos · Capítulo N».
+    eyebrow: texto del chapter-eyebrow; por defecto «<título del libro> · Capítulo N».
     current_num: cap resaltado en el modal de leyenda; None para no resaltar.
     """
     # El primer párrafo queda con drop cap
@@ -687,7 +686,7 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info,
         eyebrow_text = eyebrow or BOOK_TITLE
     else:
         full_title = f"Capítulo {num}: {short_title}"
-        eyebrow_text = eyebrow or f"La bodega de ladrillos · Capítulo {num}"
+        eyebrow_text = eyebrow or f"{BOOK_TITLE} · Capítulo {num}"
 
     # H1 narrado: el título que lee ElevenLabs y que aparece como <h1>. Puede
     # ser más largo que short_title (p. ej. "Capítulo 1: el barrio de los
@@ -767,7 +766,7 @@ def build_index():
     body = f"""<div class="page">
   <header class="cover">
     <div class="chapter-eyebrow">{esc(BOOK_KICKER)}</div>
-    <h1 class="chapter-title">{esc(COVER_TITLE)}</h1>
+    <h1 class="chapter-title">{esc(BOOK_TITLE)}</h1>
     <p class="chapter-subtitle">{esc(BOOK_SUBTITLE)}</p>
     <p class="autor">{esc(BOOK_AUTHOR)}</p>
   </header>
@@ -819,7 +818,7 @@ def build_index():
 }
 """
     modal = build_glossary_modal_html(current_num=None)
-    full_html = page_html(COVER_TITLE, body, modal).replace(
+    full_html = page_html(BOOK_TITLE, body, modal).replace(
         "</style>", index_css + "</style>", 1
     )
     return full_html
@@ -915,7 +914,7 @@ def main():
         prologo_page = build_chapter(
             PROLOGO_SLUG, None, PROLOGO_TITLE, prologo_blocks,
             prev_info=None, next_info=nxt_prologo,
-            eyebrow="La bodega de ladrillos · Prólogo",
+            eyebrow=f"{BOOK_TITLE} · Prólogo",
             current_num=None,
         )
         (OUT / f"{PROLOGO_SLUG}.html").write_text(prologo_page, encoding="utf-8")
@@ -940,7 +939,7 @@ def main():
         epilogo_page = build_chapter(
             EPILOGO_SLUG, None, EPILOGO_TITLE, epilogo_blocks,
             prev_info=prev_epilogo, next_info=None,
-            eyebrow="La bodega de ladrillos · Epílogo",
+            eyebrow=f"{BOOK_TITLE} · Epílogo",
             current_num=None,
         )
         (OUT / f"{EPILOGO_SLUG}.html").write_text(epilogo_page, encoding="utf-8")
