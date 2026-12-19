@@ -483,7 +483,7 @@ body.has-audio .lectura { bottom: calc(16px + 68px); }
 /* ===== Spans de karaoke (narración cap 1) ===== */
 .prose .w { cursor: pointer; transition: color 0.25s ease, background-color 0.15s ease; border-radius: 2px; }
 .prose .w.leida  { color: var(--ink-soft); opacity: 0.85; }
-.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; }
+.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; transition: none; }
 .prose .w.activa.hl { box-shadow: inset 0 -1.5px 0 rgba(255,122,24,0.95); }
 .prose .w.leida.hl  { opacity: 1; }
 body.karaoke-off .prose .w { cursor: text; }

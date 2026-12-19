@@ -8,6 +8,8 @@ Definición de "palabra": secuencia alfanumérica unicode (\\w+).
 La puntuación adyacente queda fuera del span (no se resalta), evitando
 así HTML inválido por nesting cruzado con tags inline (em, strong, etc.).
 """
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -119,6 +121,20 @@ def process_html(html: str) -> tuple[str, int]:
     return html, counter
 
 
+def versionar_audio(html, carpeta, slug):
+    """Pone en la página la versión del audio y de sus tiempos (para que el
+    navegador nunca mezcle un audio nuevo con tiempos viejos) y la duración."""
+    mp3 = carpeta / "audio" / f"{slug}.mp3"
+    tiempos = carpeta / "audio" / f"{slug}.alignment.json"
+    if not (mp3.exists() and tiempos.exists()):
+        return html
+    v = hashlib.sha1(mp3.read_bytes() + tiempos.read_bytes()).hexdigest()[:8]
+    for f in (mp3, tiempos):
+        html = re.sub(rf"audio/{re.escape(f.name)}(\?v=\w+)?(?=[\"'])", f"audio/{f.name}?v={v}", html)
+    s = round(json.loads(tiempos.read_text(encoding="utf-8"))["duration_seconds"])
+    return re.sub(r'data-duration="[^"]*"', f'data-duration="{s // 60}:{s % 60:02d}"', html)
+
+
 def main():
     if len(sys.argv) < 2:
         print("uso: inject_word_spans.py <html> [salida]", file=sys.stderr)
@@ -127,6 +143,7 @@ def main():
     out_path = Path(sys.argv[2]) if len(sys.argv) >= 3 else in_path
     html = in_path.read_text(encoding="utf-8")
     new_html, count = process_html(html)
+    new_html = versionar_audio(new_html, in_path.resolve().parent, in_path.stem)
     out_path.write_text(new_html, encoding="utf-8")
     print(f"OK: envueltas {count} palabras → {out_path}")
 

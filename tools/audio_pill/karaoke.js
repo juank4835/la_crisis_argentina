@@ -46,9 +46,19 @@
       if (!data || !data.words) return;
       words = data.words;
       audio.addEventListener('timeupdate', tick);
+      // timeupdate solo llega unas 4 veces por segundo y el cursor iba a saltos:
+      // mientras suena, se sigue la voz en cada cuadro de pantalla.
+      audio.addEventListener('play', seguir);
+      audio.addEventListener('playing', seguir);
+      seguir();
       audio.addEventListener('seeked', function(){ resetState(); tick(); });
     })
     .catch(function(){});
+  var cuadro = 0;
+  function seguir(){
+    if (cuadro || audio.paused || audio.ended) return;
+    cuadro = requestAnimationFrame(function(){ cuadro = 0; tick(); seguir(); });
+  }
   function findIdx(t){
     if (!words || !words.length) return -1;
     var lo = 0, hi = words.length - 1, ans = -1;

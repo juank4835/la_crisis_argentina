@@ -237,7 +237,7 @@ body.has-audio .lectura { bottom: calc(16px + 68px); }
 /* ===== Spans de karaoke (narración cap 1) ===== */
 .prose .w { cursor: pointer; transition: color 0.25s ease, background-color 0.15s ease; border-radius: 2px; }
 .prose .w.leida  { color: var(--ink-soft); opacity: 0.85; }
-.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; }
+.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; transition: none; }
 .prose .w.activa.hl { box-shadow: inset 0 -1.5px 0 rgba(255,122,24,0.95); }
 .prose .w.leida.hl  { opacity: 1; }
 body.karaoke-off .prose .w { cursor: text; }
@@ -506,8 +506,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus
     <a class="next" href="barrio-sin-dinero.html">El reino de los ladrillos →</a>
   </nav>
 </div>
-<aside class="audio-pill" data-state="collapsed" data-duration="29:20" data-storage-key="la-crisis:prologo" aria-label="Reproductor de audio del capítulo">
-  <audio class="ap-audio" preload="metadata" src="audio/prologo.mp3"></audio>
+<aside class="audio-pill" data-state="collapsed" data-duration="1:04" data-storage-key="la-crisis:prologo" aria-label="Reproductor de audio del capítulo">
+  <audio class="ap-audio" preload="metadata" src="audio/prologo.mp3?v=1357d0b1"></audio>
   <button class="ap-play" type="button" aria-label="Reproducir capítulo">
     <svg class="ap-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
     <svg class="ap-icon-pause" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
@@ -800,7 +800,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus
 <script>
 /* Karaoke v2: carga alignment y resalta palabra + puntuación. Respeta body.karaoke-off. */
 (function(){
-  var ALIGN_URL = 'audio/prologo.alignment.json';
+  var ALIGN_URL = 'audio/prologo.alignment.json?v=1357d0b1';
   var audio = document.querySelector('.ap-audio');
   if (!audio) return;
   var words = null, wordEls = [], glueEls = [], lastIdx = -1, lastScrollAt = 0;
@@ -845,9 +845,19 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus
       if (!data || !data.words) return;
       words = data.words;
       audio.addEventListener('timeupdate', tick);
+      // timeupdate solo llega unas 4 veces por segundo y el cursor iba a saltos:
+      // mientras suena, se sigue la voz en cada cuadro de pantalla.
+      audio.addEventListener('play', seguir);
+      audio.addEventListener('playing', seguir);
+      seguir();
       audio.addEventListener('seeked', function(){ resetState(); tick(); });
     })
     .catch(function(){});
+  var cuadro = 0;
+  function seguir(){
+    if (cuadro || audio.paused || audio.ended) return;
+    cuadro = requestAnimationFrame(function(){ cuadro = 0; tick(); seguir(); });
+  }
   function findIdx(t){
     if (!words || !words.length) return -1;
     var lo = 0, hi = words.length - 1, ans = -1;
