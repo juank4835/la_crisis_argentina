@@ -497,7 +497,7 @@ THEME_INIT_SCRIPT = (
     "var d=document.documentElement;"
     "var t=localStorage.getItem('ui:theme')||'sepia';"
     "if(t!=='oscuro')d.setAttribute('data-theme',t);"
-    "var f=parseFloat(localStorage.getItem('bodega:letra'));if(f>=0.8&&f<=2)d.style.setProperty('--letra',f);"
+    "var f=parseFloat(localStorage.getItem('bodega:letra'));if(!(f>=0.8&&f<=2))f=matchMedia('(max-width: 640px)').matches?1.3:1;d.style.setProperty('--letra',f);"
     "}catch(e){}})();</script>"
 )
 
@@ -544,7 +544,7 @@ THEME_SWITCHER = """
   var btn = caja.querySelector('.lectura-btn'), panel = caja.querySelector('.lectura-panel');
   var nivel = caja.querySelector('.lectura-nivel'), botones = caja.querySelectorAll('[data-letra]');
   function guardado(){ try { return parseFloat(localStorage.getItem(CLAVE)); } catch(e){ return NaN; } }
-  var i = NIVELES.indexOf(guardado()); if (i < 0) i = 1;
+  var i = NIVELES.indexOf(guardado()); if (i < 0) i = NIVELES.indexOf(matchMedia('(max-width: 640px)').matches ? 1.3 : 1);   // en celular arranca en 130 %
   function pintar(){
     raiz.style.setProperty('--letra', NIVELES[i]);
     nivel.textContent = Math.round(NIVELES[i] * 100) + ' %';
