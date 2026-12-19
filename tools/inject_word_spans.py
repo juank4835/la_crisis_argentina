@@ -65,6 +65,10 @@ def wrap_words_in_block(html_block: str, start_idx: int) -> tuple[str, int]:
 
 def process_html(html: str) -> tuple[str, int]:
     counter = 0
+    # Quita los spans de una pasada anterior: así se puede repetir sin duplicarlos.
+    quedan = 1
+    while quedan:
+        html, quedan = re.subn(r'<span class="w" data-w="\d+">([^<]*)</span>', r"\1", html)
 
     def repl_h1(m):
         nonlocal counter
