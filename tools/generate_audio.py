@@ -21,6 +21,7 @@ Variables de entorno:
   ELEVENLABS_SIMILARITY     (opcional, default 0.75)
   ELEVENLABS_STYLE          (opcional, default 0.20; alta para más dramático)
   ELEVENLABS_SPEAKER_BOOST  (opcional, default true)
+  ELEVENLABS_SPEED          (opcional; 0.7-1.2, menos es más lento)
   ELEVENLABS_PARA_PAUSE     (opcional, default 0; segundos de silencio real que
                              se insertan entre párrafos — activa el modo
                              «párrafo por párrafo»: una llamada TTS por párrafo
@@ -122,7 +123,7 @@ def _env_bool(name, default):
     return v.strip().lower() not in ("0", "false", "no", "off")
 
 
-def tts(text, voice_id, api_key, model, prev_text="", next_text="", toma=0):
+def tts(text, voice_id, api_key, model, prev_text="", next_text="", toma=0, ajustes=None):
     text, prev_text, next_text = a_voz(text), a_voz(prev_text), a_voz(next_text)
     body = {
         "text": text,
@@ -134,6 +135,10 @@ def tts(text, voice_id, api_key, model, prev_text="", next_text="", toma=0):
             "use_speaker_boost": _env_bool("ELEVENLABS_SPEAKER_BOOST", True),
         },
     }
+    if os.environ.get("ELEVENLABS_SPEED"):  # solo si se pide: así no cambia la clave de la caché
+        body["voice_settings"]["speed"] = float(os.environ["ELEVENLABS_SPEED"])
+    if ajustes:
+        body["voice_settings"].update(ajustes)
     if prev_text:
         body["previous_text"] = prev_text[-CTX_CHARS:]
     if next_text:
@@ -204,6 +209,33 @@ def tts_limpio(text, *args, **kw):
         if mejor_db <= BORDE_DB:
             break
         print(f"  toma {toma + 1} cortada (inicio {ini:.0f} dB, final {fin:.0f} dB): {text[:40]!r}")
+    return mejor
+
+
+# El título se lee más ágil y sobrio que la narración: con los ajustes normales
+# la voz arrastra «Capítulo» (alrededor de 1 s; dicho normal toma unos 0,65 s).
+ES_TITULO = re.compile(r"Capítulo \d|(Prólogo|Epílogo)$")
+AJUSTES_TITULO = {"stability": 0.6, "style": 0.25, "speed": 1.2}
+TITULO_MAX = 0.70      # segundos para la primera palabra
+TOMAS_TITULO = 10
+
+
+def tts_titulo(text, *args, **kw):
+    """Pide tomas del título hasta que la primera palabra salga ágil y con bordes limpios."""
+    mejor, mejor_nota = None, None
+    for toma in range(TOMAS_TITULO):
+        resp = tts(text, *args, toma=toma, ajustes=AJUSTES_TITULO, **kw)
+        a = resp["alignment"]
+        w = chars_to_words(a["characters"], a["character_start_times_seconds"], a["character_end_times_seconds"])
+        dura = w[0]["end"] - w[0]["start"]
+        pausa = max((y["start"] - x["end"] for x, y in zip(w, w[1:])), default=0)
+        borde = max(nivel_bordes(base64.b64decode(resp["audio_base64"])))
+        nota = dura + (5 if borde > BORDE_DB else 0) + max(0, pausa - 0.35)
+        if mejor is None or nota < mejor_nota:
+            mejor, mejor_nota, dato = resp, nota, (toma, dura, w[-1]["end"] - w[0]["start"], borde)
+        if mejor_nota <= TITULO_MAX:
+            break
+    print("  título: toma %d de %d, primera palabra %.2f s, total %.1f s, borde %.0f dB" % (dato[0], toma + 1, *dato[1:]))
     return mejor
 
 
@@ -371,7 +403,8 @@ def main():
         else:
             prev_text = chunks[i - 1] if i > 0 else ""
             next_text = chunks[i + 1] if i + 1 < len(chunks) else ""
-        return tts_limpio(chunks[i], voice_id, api_key, model, prev_text=prev_text, next_text=next_text)
+        pedir = tts_titulo if para_mode and i == 0 and ES_TITULO.match(chunks[0]) else tts_limpio
+        return pedir(chunks[i], voice_id, api_key, model, prev_text=prev_text, next_text=next_text)
 
     label = "párrafo" if para_mode else "chunk"
     with ThreadPoolExecutor(int(_env_float("ELEVENLABS_WORKERS", 3))) as ex:

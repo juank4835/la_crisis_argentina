@@ -39,7 +39,7 @@ if out!='-':
     # respiraciones fuertes dentro de una pausa: se bajan a ~-46 dB (más fuerte que -30 dB ya es voz: no se toca)
     for q,s in zip(w,w[1:]):
         i,j=int((q['e']+.02)*SR),int((s['s']-.03)*SR)
-        if j-i<int(.15*SR) or q['t'].rstrip('"”»')[-1:] not in '.?!': continue   # solo al final de una frase
+        if j-i<int(.15*SR) or q['t'].rstrip('"”»')[-1:] not in '.?!:': continue   # solo al final de una frase
         n=20*np.log10(max(float(np.sqrt(np.mean(x[i+int(.06*SR):j-int(.04*SR)]**2))),1e-7))
         if -41<n<-30:
             r=int(.025*SR); v=np.full(j-i,10**((-46-n)/20)); c=(1+np.cos(np.linspace(0,np.pi,r)))/2; v[:r]=v[:r]+(1-v[:r])*c; v[-r:]=v[-r:]+(1-v[-r:])*c[::-1]; x[i:j]*=v

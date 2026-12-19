@@ -237,7 +237,7 @@ body.has-audio .lectura { bottom: calc(16px + 68px); }
 /* ===== Spans de karaoke (narración cap 1) ===== */
 .prose .w { cursor: pointer; transition: color 0.25s ease, background-color 0.15s ease; border-radius: 2px; }
 .prose .w.leida  { color: var(--ink-soft); opacity: 0.85; }
-.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; }
+.prose .w.activa { background-color: rgba(255,122,24,0.18); color: var(--verde); padding: 0 0.12em; transition: none; }
 .prose .w.activa.hl { box-shadow: inset 0 -1.5px 0 rgba(255,122,24,0.95); }
 .prose .w.leida.hl  { opacity: 1; }
 body.karaoke-off .prose .w { cursor: text; }
@@ -280,7 +280,7 @@ body.karaoke-off .prose .w.activa { color: inherit; background-color: transparen
 <body>
 <div class="page">
   <header class="cover">
-    <div class="chapter-eyebrow">Lectura narrada en ocho capítulos</div>
+    <div class="chapter-eyebrow">Lectura narrada en diez capítulos</div>
     <h1 class="chapter-title">El reino de los ladrillos de papel</h1>
     <p class="chapter-subtitle">La historia de cómo un reino entero perdió su libertad sin darse cuenta</p>
     <p class="autor">Juan Camilo · 19-dic-2026</p>
@@ -300,6 +300,8 @@ body.karaoke-off .prose .w.activa { color: inherit; background-color: transparen
 <div class="cap">  <span class="num">6</span>  <a class="titulo" href="llegada-milei.html">La llegada de Mises</a></div>
 <div class="cap">  <span class="num">7</span>  <a class="titulo" href="miedo-vuelva-kirchner.html">El miedo a que vuelva Keynes</a></div>
 <div class="cap">  <span class="num">8</span>  <a class="titulo" href="escoja-su-dinero.html">El día que el reino escoja su dinero</a></div>
+<div class="cap">  <span class="num">9</span>  <a class="titulo" href="moneda-del-norte.html">La moneda del norte</a></div>
+<div class="cap">  <span class="num">10</span>  <a class="titulo" href="dos-mundos.html">Los dos mundos</a></div>
   </section>
 
   <section class="bloque">  <div class="bloque-tit">Al cierre</div>  <div class="cap">    <span class="num">·</span>    <a class="titulo" href="epilogo.html">Epílogo</a>  </div></section>

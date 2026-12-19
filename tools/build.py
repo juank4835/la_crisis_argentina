@@ -15,7 +15,7 @@ OUT = Path(__file__).resolve().parent.parent
 
 BOOK_TITLE = "El reino de los ladrillos de papel"
 BOOK_SUBTITLE = "La historia de cómo un reino entero perdió su libertad sin darse cuenta"
-BOOK_KICKER = "Lectura narrada en ocho capítulos"
+BOOK_KICKER = "Lectura narrada en diez capítulos"
 BOOK_AUTHOR = "Juan Camilo · 19-dic-2026"
 
 # Slug -> (num, título corto para índice/nav)
@@ -25,13 +25,15 @@ CHAPTERS = [
     ("llegada-de-lucifer",    3, "La llegada de Lucifer"),
     ("llegada-kirchner",      4, "La llegada de Keynes"),
     ("caida-kirchner",        5, "La caída de Keynes"),
-    ("llegada-milei",         6, "La llegada de Milei"),
+    ("llegada-milei",         6, "La llegada de Mises"),
     ("miedo-vuelva-kirchner", 7, "El miedo a que vuelva Keynes"),
     ("escoja-su-dinero",      8, "El día que el reino escoja su dinero"),
+    ("moneda-del-norte",      9, "La moneda del norte"),
+    ("dos-mundos",           10, "Los dos mundos"),
 ]
 
 # Todos los capítulos se cuentan desde la versión narrada de leyenda.
-NARRATED_CAPS = {1, 2, 3, 4, 5, 6, 7, 8}
+NARRATED_CAPS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
 
 # El h1 incluye «Capítulo N: » para que la voz lo anuncie. El short_title
 # sigue en el índice y en la nav; el h1 es el que sintetiza ElevenLabs y el
@@ -42,9 +44,11 @@ NARRATED_H1 = {
     "llegada-de-lucifer":    "Capítulo 3: la llegada de Lucifer",
     "llegada-kirchner":      'Capítulo 4: la llegada de Keynes el "Generoso"',
     "caida-kirchner":        'Capítulo 5: la caída de Keynes el "Generoso"',
-    "llegada-milei":         'Capítulo 6: la llegada de Milei, "el que promete cerrar el grifo"',
-    "miedo-vuelva-kirchner": 'Capítulo 7: el miedo a que vuelva Kirchner el "Generoso"',
-    "escoja-su-dinero":      "Capítulo 8: el día que el barrio escoja su dinero",
+    "llegada-milei":         'Capítulo 6: la llegada de Mises el Austero, "el que promete cerrar el grifo"',
+    "miedo-vuelva-kirchner": 'Capítulo 7: el miedo a que vuelva Keynes el "Generoso"',
+    "escoja-su-dinero":      "Capítulo 8: el día que el reino escoja su dinero",
+    "moneda-del-norte":      "Capítulo 9: la moneda del norte",
+    "dos-mundos":            "Capítulo 10: los dos mundos",
 }
 
 # Prólogo y Epílogo: páginas especiales (sin número) antes y después de los
@@ -867,7 +871,7 @@ def split_narrated(md: str):
 
 
 def main():
-    # Fuente narrada (Prólogo + capítulos 1-8 + Epílogo)
+    # Fuente narrada (Prólogo + capítulos 1-10 + Epílogo)
     narrated = {}
     if NARRATED_MD.exists():
         narrated = split_narrated(NARRATED_MD.read_text(encoding="utf-8"))
