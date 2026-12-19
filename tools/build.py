@@ -13,10 +13,11 @@ SOURCE_MD = Path("/Users/juank4835/Downloads/Crisis argentina.md")
 NARRATED_MD = Path("/Users/juank4835/Downloads/bodega-narrada.md")
 OUT = Path(__file__).resolve().parent.parent
 
-BOOK_TITLE = "La bodega de ladrillos"
-BOOK_SUBTITLE = "La crisis argentina contada para que cualquiera la entienda"
+BOOK_TITLE = "La bodega de ladrillos"   # pestaña y encabezado de los capítulos
+COVER_TITLE = "El reino de los ladrillos de papel"   # portada (index.html)
+BOOK_SUBTITLE = "La historia de cómo un reino entero perdió su libertad sin darse cuenta"
 BOOK_KICKER = "Lectura narrada en ocho capítulos"
-BOOK_AUTHOR = "Juan Camilo · 18-dic-2026"
+BOOK_AUTHOR = "Juan Camilo · 19-dic-2026"
 
 # Slug -> (num, título corto para índice/nav)
 CHAPTERS = [
@@ -657,9 +658,12 @@ def build_chapter(slug, num, short_title, blocks, prev_info, next_info,
 # ---------- Index ----------
 
 INTRO_PARA = (
-    "Versión narrada para escuchar: la historia de un barrio que guardaba su trabajo en "
-    "ladrillos, hasta que llegó alguien que aprendió a fabricar ladrillos de papel. "
-    "Base en el libro <em>Principios de Economía</em> de Saifedean Ammous."
+    "Versión narrada para escuchar. Detrás de la leyenda está la teoría austriaca del ciclo "
+    "económico: cómo la tasa natural de interés surge como un orden espontáneo, del encuentro "
+    "entre la preferencia temporal de quienes ahorran y lo que rinden las obras de quienes "
+    "invierten; cómo la banca central y la reserva fraccionaria la reemplazan por una tasa "
+    "artificial fijada desde un centro; y por qué esa diferencia produce el auge, la inflación "
+    "y la recesión."
 )
 
 
@@ -695,7 +699,7 @@ def build_index():
     body = f"""<div class="page">
   <header class="cover">
     <div class="chapter-eyebrow">{esc(BOOK_KICKER)}</div>
-    <h1 class="chapter-title">{esc(BOOK_TITLE)}</h1>
+    <h1 class="chapter-title">{esc(COVER_TITLE)}</h1>
     <p class="chapter-subtitle">{esc(BOOK_SUBTITLE)}</p>
     <p class="autor">{esc(BOOK_AUTHOR)}</p>
   </header>
@@ -741,7 +745,7 @@ def build_index():
 .cap a.titulo:hover { border-bottom-color: var(--verde); }
 """
     modal = build_glossary_modal_html(current_num=None)
-    full_html = page_html(BOOK_TITLE, body, modal).replace(
+    full_html = page_html(COVER_TITLE, body, modal).replace(
         "</style>", index_css + "</style>", 1
     )
     return full_html
