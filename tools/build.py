@@ -26,8 +26,8 @@ CHAPTERS = [
     ("llegada-kirchner",      4, "La llegada de Keynes"),
     ("caida-kirchner",        5, "La caída de Keynes"),
     ("llegada-milei",         6, "La llegada de Milei"),
-    ("miedo-vuelva-kirchner", 7, "El miedo a que vuelva Kirchner"),
-    ("escoja-su-dinero",      8, "El día que el barrio escoja su dinero"),
+    ("miedo-vuelva-kirchner", 7, "El miedo a que vuelva Keynes"),
+    ("escoja-su-dinero",      8, "El día que el reino escoja su dinero"),
 ]
 
 # Todos los capítulos se cuentan desde la versión narrada de leyenda.
