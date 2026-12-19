@@ -20,7 +20,7 @@ BOOK_AUTHOR = "Juan Camilo · 18-dic-2026"
 
 # Slug -> (num, título corto para índice/nav)
 CHAPTERS = [
-    ("barrio-sin-dinero",     1, "El barrio de los ladrillos"),
+    ("barrio-sin-dinero",     1, "El reino de los ladrillos"),
     ("billetes-honestos",     2, "Los billetes honestos"),
     ("llegada-de-lucifer",    3, "La llegada de Lucifer"),
     ("llegada-kirchner",      4, "La llegada de Kirchner"),
@@ -37,7 +37,7 @@ NARRATED_CAPS = {1, 2, 3, 4, 5, 6, 7, 8}
 # sigue en el índice y en la nav; el h1 es el que sintetiza ElevenLabs y el
 # que inject_word_spans envuelve con spans de karaoke.
 NARRATED_H1 = {
-    "barrio-sin-dinero":     "Capítulo 1: el barrio de los ladrillos",
+    "barrio-sin-dinero":     "Capítulo 1: el reino de los ladrillos",
     "billetes-honestos":     "Capítulo 2: los billetes honestos",
     "llegada-de-lucifer":    "Capítulo 3: la llegada de Lucifer",
     "llegada-kirchner":      'Capítulo 4: la llegada de Kirchner el "Generoso"',

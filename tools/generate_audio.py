@@ -27,19 +27,36 @@ Variables de entorno:
                              con contexto prev/next y silencio concatenado por
                              ffmpeg. Útil para tono de cuento / leyenda cuando
                              el modelo no respeta bien los \\n\\n.)
+  ELEVENLABS_WORKERS        (opcional, default 3; párrafos pedidos a la vez)
+  ELEVENLABS_CACHE_DIR      (opcional; guarda cada respuesta para no volver a
+                             gastar créditos si hay que rearmar el audio)
+
+Clics entre párrafos: ElevenLabs a veces entrega un párrafo que arranca o
+termina a todo volumen (sin ataque ni caída) y ese salto suena como un clic.
+Por eso cada párrafo lleva un fundido muy corto en los bordes (FADE_IN /
+FADE_OUT) y, si llega cortado a media voz, se vuelve a pedir (MAX_TOMAS).
 """
+import array
 import base64
+import hashlib
 import json
+import math
 import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 MAX_CHARS = 4500  # ElevenLabs eleven_multilingual_v2 acepta hasta ~5000
 CTX_CHARS = 1000
+FADE_IN = 0.012    # s; quita el clic sin comerse la primera consonante
+FADE_OUT = 0.040   # s
+MAX_TOMAS = 3      # intentos por párrafo si llega cortado a media voz
+BORDE_DB = -35.0   # nivel de los 10 ms del borde desde el que se oye el corte
 
 
 def split_text(text, limit=MAX_CHARS):
@@ -84,7 +101,7 @@ def _env_bool(name, default):
     return v.strip().lower() not in ("0", "false", "no", "off")
 
 
-def tts(text, voice_id, api_key, model, prev_text="", next_text=""):
+def tts(text, voice_id, api_key, model, prev_text="", next_text="", toma=0):
     body = {
         "text": text,
         "model_id": model,
@@ -99,6 +116,12 @@ def tts(text, voice_id, api_key, model, prev_text="", next_text=""):
         body["previous_text"] = prev_text[-CTX_CHARS:]
     if next_text:
         body["next_text"] = next_text[:CTX_CHARS]
+    cache = None
+    if os.environ.get("ELEVENLABS_CACHE_DIR"):
+        clave = voice_id + json.dumps(body, sort_keys=True) + (f"#{toma}" if toma else "")
+        cache = Path(os.environ["ELEVENLABS_CACHE_DIR"]) / (hashlib.sha1(clave.encode()).hexdigest() + ".json")
+        if cache.exists():
+            return json.loads(cache.read_text(encoding="utf-8"))
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps",
         data=json.dumps(body).encode("utf-8"),
@@ -109,11 +132,51 @@ def tts(text, voice_id, api_key, model, prev_text="", next_text=""):
         },
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=600) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"ElevenLabs error {e.code}: {e.read().decode()}")
+    for intento in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as resp:
+                raw = resp.read().decode("utf-8")
+            if cache:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_text(raw, encoding="utf-8")
+            return json.loads(raw)
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()
+            if e.code == 429 and intento < 5:  # demasiadas peticiones a la vez
+                time.sleep(2 * (intento + 1))
+                continue
+            raise RuntimeError(f"ElevenLabs error {e.code}: {msg}")
+
+
+def nivel_bordes(audio_mp3):
+    """Nivel (dB) de los primeros y los últimos 10 ms del audio. Una toma
+    limpia empieza y termina casi en silencio."""
+    pcm = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "s16le", "-ac", "1", "-ar", "44100", "pipe:1"],
+        input=audio_mp3, stdout=subprocess.PIPE, check=True,
+    ).stdout
+    x = array.array("h", pcm[: len(pcm) // 2 * 2])
+
+    def db(seg):
+        r = math.sqrt(sum(v * v for v in seg) / max(1, len(seg))) / 32768
+        return 20 * math.log10(max(r, 1e-6))
+
+    return db(x[:441]), db(x[-441:])
+
+
+def tts_limpio(text, *args, **kw):
+    """Pide el párrafo y, si llega cortado a media voz, lo vuelve a pedir.
+    Se queda con la toma de bordes más limpios."""
+    mejor, mejor_db = None, None
+    for toma in range(MAX_TOMAS):
+        resp = tts(text, *args, toma=toma, **kw)
+        ini, fin = nivel_bordes(base64.b64decode(resp["audio_base64"]))
+        if mejor is None or max(ini, fin) < mejor_db:
+            mejor, mejor_db = resp, max(ini, fin)
+        if mejor_db <= BORDE_DB:
+            break
+        print(f"  toma {toma + 1} cortada (inicio {ini:.0f} dB, final {fin:.0f} dB): {text[:40]!r}")
+    return mejor
 
 
 def chars_to_words(characters, starts, ends):
@@ -185,11 +248,15 @@ def ffmpeg_silence(duration, dst):
 
 
 def ffmpeg_trim_wav(src, dst, start, end):
-    """Copia [start, end] segundos del WAV src al WAV dst (PCM, re-sample)."""
+    """Copia [start, end] segundos del WAV src al WAV dst (PCM, re-sample),
+    con un fundido mínimo en los bordes para que el empalme no haga clic."""
+    dur = end - start
+    fades = (f"afade=t=in:st=0:d={FADE_IN}:curve=hsin,"
+             f"afade=t=out:st={max(0.0, dur - FADE_OUT):.4f}:d={FADE_OUT}:curve=hsin")
     subprocess.run(
         ["ffmpeg", "-y",
          "-ss", f"{start:.3f}", "-to", f"{end:.3f}",
-         "-i", str(src),
+         "-i", str(src), "-af", fades,
          "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "1", str(dst)],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
@@ -267,7 +334,7 @@ def main():
         silence_path = work / "silence.wav"
         ffmpeg_silence(para_pause, silence_path)
 
-    for i, ck in enumerate(chunks):
+    def sintetizar(i):
         # En modo párrafo, prev/next usan hasta ~3 párrafos de contexto para
         # que la prosodia no se corte brusca entre párrafos aislados.
         if para_mode:
@@ -276,9 +343,15 @@ def main():
         else:
             prev_text = chunks[i - 1] if i > 0 else ""
             next_text = chunks[i + 1] if i + 1 < len(chunks) else ""
-        label = "párrafo" if para_mode else "chunk"
-        print(f"\n[{i+1}/{len(chunks)}] sintetizando {label} de {len(ck)} chars...")
-        resp = tts(ck, voice_id, api_key, model, prev_text=prev_text, next_text=next_text)
+        return tts_limpio(chunks[i], voice_id, api_key, model, prev_text=prev_text, next_text=next_text)
+
+    label = "párrafo" if para_mode else "chunk"
+    with ThreadPoolExecutor(int(_env_float("ELEVENLABS_WORKERS", 3))) as ex:
+        respuestas = list(ex.map(sintetizar, range(len(chunks))))
+
+    for i, ck in enumerate(chunks):
+        print(f"\n[{i+1}/{len(chunks)}] {label} de {len(ck)} chars")
+        resp = respuestas[i]
         audio = base64.b64decode(resp["audio_base64"])
         align = resp["alignment"]
         words = chars_to_words(
@@ -306,13 +379,14 @@ def main():
                 TAIL_MARGIN = 0.05
                 trim_start = max(0.0, words_with_content[0]["start"] - HEAD_MARGIN)
                 trim_end = min(dur, words_with_content[-1]["end"] + TAIL_MARGIN)
-                if trim_start > 0.02 or (dur - trim_end) > 0.02:
-                    trimmed = work / f"chunk_{i:03d}.trim.wav"
-                    ffmpeg_trim_wav(nrm, trimmed, trim_start, trim_end)
-                    nrm.unlink()
-                    nrm = trimmed
-                    dur = ffprobe_duration(nrm)
-                    trim_shift = trim_start
+                # Siempre se pasa por aquí, aunque no haya nada que recortar:
+                # los fundidos de los bordes son los que evitan el clic.
+                trimmed = work / f"chunk_{i:03d}.trim.wav"
+                ffmpeg_trim_wav(nrm, trimmed, trim_start, trim_end)
+                nrm.unlink()
+                nrm = trimmed
+                dur = ffprobe_duration(nrm)
+                trim_shift = trim_start
         pieces.append(nrm)
 
         for w in words:
