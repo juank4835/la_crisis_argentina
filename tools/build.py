@@ -779,6 +779,8 @@ def split_narrated(md: str):
     for m in pattern.finditer(md):
         head = m.group(1).strip()
         body = m.group(2).strip()
+        # El manuscrito separa secciones con '---'; no es parte del texto.
+        body = re.sub(r"\n\s*-{3,}\s*\Z", "", body)
         low = head.lower()
         if low.startswith("prólogo") or low.startswith("prologo"):
             out["prologo"] = body
