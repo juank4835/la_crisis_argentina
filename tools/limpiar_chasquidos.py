@@ -36,5 +36,13 @@ if out!='-':
     for a,b,n in G:
         i,j=int((a-.004)*SR),int((b+.006)*SR); r=int(.003*SR)
         v=np.full(j-i,.06); c=(1+np.cos(np.linspace(0,np.pi,r)))/2*.94+.06; v[:r]=c; v[-r:]=c[::-1]; x[i:j]*=v
+    # respiraciones fuertes dentro de una pausa: se bajan a ~-46 dB (más fuerte que -30 dB ya es voz: no se toca)
+    for q,s in zip(w,w[1:]):
+        i,j=int((q['e']+.02)*SR),int((s['s']-.03)*SR)
+        if j-i<int(.15*SR) or q['t'].rstrip('"”»')[-1:] not in '.?!': continue   # solo al final de una frase
+        n=20*np.log10(max(float(np.sqrt(np.mean(x[i+int(.06*SR):j-int(.04*SR)]**2))),1e-7))
+        if -41<n<-30:
+            r=int(.025*SR); v=np.full(j-i,10**((-46-n)/20)); c=(1+np.cos(np.linspace(0,np.pi,r)))/2; v[:r]=v[:r]+(1-v[:r])*c; v[-r:]=v[-r:]+(1-v[-r:])*c[::-1]; x[i:j]*=v
+            print('   respiración bajada de %.0f a -46 dB en %d:%05.2f «%s … %s»'%(n,q['e']//60,q['e']%60,q['t'],s['t']))
     print('después de limpiar:',len(buscar(x)))
     f=wave.open(out,'wb'); f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes()); f.close()

@@ -35,6 +35,8 @@ def extract(html: str) -> str:
         r'<button[^>]*class="[^"]*leyenda-btn[^"]*"[^>]*>.*?</button>',
         r'<div[^>]*class="[^"]*leyenda-overlay[^"]*"[^>]*>.*?</div>',
         r'<aside[^>]*class="[^"]*leyenda-modal[^"]*"[^>]*>.*?</aside>',
+        # botón «Aa» con su panel (tamaño de letra y tema); tiene divs anidados
+        r'<div[^>]*class="lectura"[^>]*>.*?<button[^>]*class="lectura-btn"[^>]*>.*?</button>\s*</div>',
         r'<div[^>]*class="[^"]*theme-switch[^"]*"[^>]*>.*?</div>',
         # ornament visual «• • •»: decorativo, NO debe leerse (el TTS
         # lo pronunciaría como tres puntos sueltos y desalinearía los

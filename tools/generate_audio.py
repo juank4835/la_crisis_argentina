@@ -59,6 +59,27 @@ MAX_TOMAS = 3      # intentos por párrafo si llega cortado a media voz
 BORDE_DB = -35.0   # nivel de los 10 ms del borde desde el que se oye el corte
 
 
+# Cómo se le escribe a la voz una palabra que en la página va distinta. El
+# karaoke sigue mostrando la forma de la página. Una sola palabra por entrada.
+PRONUNCIACION = {"Keynes": "Keins"}
+
+
+def _cambiar(texto, pares):
+    for a, b in pares:
+        texto = re.sub(rf"\b{re.escape(a)}\b", b, texto)
+    return texto
+
+
+def a_voz(texto):
+    # La raya o comilla de diálogo inicial hace que la voz arrastre la frase.
+    texto = re.sub(r"^\s*[—»]\s*", "", texto)
+    return _cambiar(texto, PRONUNCIACION.items())
+
+
+def a_pagina(texto):
+    return _cambiar(texto, [(v, k) for k, v in PRONUNCIACION.items()])
+
+
 def split_text(text, limit=MAX_CHARS):
     """Parte por párrafos sin partir oraciones. Cada chunk ≤ limit."""
     paras = [p.strip() for p in text.split("\n\n") if p.strip()]
@@ -102,6 +123,7 @@ def _env_bool(name, default):
 
 
 def tts(text, voice_id, api_key, model, prev_text="", next_text="", toma=0):
+    text, prev_text, next_text = a_voz(text), a_voz(prev_text), a_voz(next_text)
     body = {
         "text": text,
         "model_id": model,
@@ -134,7 +156,7 @@ def tts(text, voice_id, api_key, model, prev_text="", next_text="", toma=0):
     )
     for intento in range(6):
         try:
-            with urllib.request.urlopen(req, timeout=600) as resp:
+            with urllib.request.urlopen(req, timeout=60) as resp:
                 raw = resp.read().decode("utf-8")
             if cache:
                 cache.parent.mkdir(parents=True, exist_ok=True)
@@ -146,6 +168,10 @@ def tts(text, voice_id, api_key, model, prev_text="", next_text="", toma=0):
                 time.sleep(2 * (intento + 1))
                 continue
             raise RuntimeError(f"ElevenLabs error {e.code}: {msg}")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if intento >= 3:  # la red sigue caída
+                raise RuntimeError(f"Sin conexión con ElevenLabs: {e}")
+            time.sleep(2 * (intento + 1))
 
 
 def nivel_bordes(audio_mp3):
@@ -171,6 +197,8 @@ def tts_limpio(text, *args, **kw):
     for toma in range(MAX_TOMAS):
         resp = tts(text, *args, toma=toma, **kw)
         ini, fin = nivel_bordes(base64.b64decode(resp["audio_base64"]))
+        if a_voz(text)[:1] in "Nn":  # la «n» inicial siempre entra fuerte: no es un corte
+            ini = -120.0
         if mejor is None or max(ini, fin) < mejor_db:
             mejor, mejor_db = resp, max(ini, fin)
         if mejor_db <= BORDE_DB:
@@ -185,7 +213,7 @@ def chars_to_words(characters, starts, ends):
     def flush():
         if not buf_c:
             return
-        wt = "".join(buf_c)
+        wt = a_pagina("".join(buf_c))
         if wt.strip():
             words.append({"text": wt, "start": buf_s[0], "end": buf_e[-1]})
         buf_c.clear(); buf_s.clear(); buf_e.clear()
