@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('ui:theme')||'sepia';if(t!=='oscuro')d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('ui:theme')||'sepia';if(t!=='oscuro')d.setAttribute('data-theme',t);var f=parseFloat(localStorage.getItem('bodega:letra'));if(f>=0.8&&f<=2)d.style.setProperty('--letra',f);}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Epílogo — La bodega de ladrillos</title>
@@ -42,9 +42,9 @@ body {
 .ornament { text-align: center; color: var(--verde); letter-spacing: 0.5em; margin: 2rem 0 3rem; }
 
 /* Prosa */
-.prose p { margin-bottom: 1.1rem; font-size: 1.05rem; }
+.prose p { margin-bottom: 1.1rem; font-size: calc(1.05rem * var(--letra, 1)); overflow-wrap: break-word; }
 .prose p.lead::first-letter {
-  font-size: 3.2rem; float: left; line-height: 0.9; padding: 0.25rem 0.7rem 0 0;
+  font-size: calc(3.2rem * var(--letra, 1)); float: left; line-height: 0.9; padding: 0.25rem 0.7rem 0 0;
   font-weight: 400; color: var(--verde);
 }
 .prose h2.section-subtitle {
@@ -106,17 +106,34 @@ body {
 .nav-foot .idx { text-align: center; }
 .nav-foot .next { text-align: right; }
 
-/* Selector de tema flotante */
-.theme-switch {
-  position: fixed; right: 16px; bottom: 16px; z-index: 200;
-  display: flex; gap: 0.3rem; padding: 0.3rem;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
+/* Opciones de lectura: botón «Aa» con tamaño de letra y tema */
+.lectura { position: fixed; right: calc(1.25rem + 6px); bottom: 16px; z-index: 200; }
+.lectura-btn {
+  display: block; width: 44px; height: 44px; border-radius: 50%; padding: 0;
+  background: var(--surface); border: 1px solid var(--rule); color: var(--ink);
+  font-family: var(--font-body); font-size: 19px; line-height: 1; cursor: pointer;
   box-shadow: 0 4px 16px -6px rgba(0,0,0,0.4);
 }
+.lectura-panel {
+  position: absolute; right: 0; bottom: 54px; width: 250px; padding: 12px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 18px;
+  box-shadow: 0 12px 32px -10px rgba(0,0,0,0.5);
+}
+.lectura-panel[hidden] { display: none; }
+.lectura-fila { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lectura-fila button {
+  flex: 1; height: 46px; border-radius: 14px; border: 1px solid var(--rule); cursor: pointer;
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1;
+}
+.lectura-fila button[data-letra="-1"] { font-size: 16px; }
+.lectura-fila button[data-letra="1"] { font-size: 25px; }
+.lectura-fila button:disabled { opacity: 0.35; cursor: default; }
+.lectura-nivel { min-width: 56px; text-align: center; font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.theme-switch { display: flex; gap: 4px; }
 .theme-switch button {
-  background: transparent; border: none; color: var(--ink-soft);
-  padding: 0.35rem 0.7rem; border-radius: 16px; font-family: var(--font-body);
-  font-size: 0.78rem; cursor: pointer; letter-spacing: 0.02em;
+  flex: 1; height: 40px; background: transparent; border: none; color: var(--ink-soft);
+  padding: 0; border-radius: 14px; font-family: var(--font-body);
+  font-size: 15px; cursor: pointer; letter-spacing: 0.02em;
 }
 .theme-switch button.active { background: var(--verde); color: #fff; }
 
@@ -126,8 +143,8 @@ body {
   .chapter-title { font-size: 1.9rem; }
   .chapter-eyebrow { font-size: 0.86rem; letter-spacing: 0.16em; }
   .chapter-subtitle { font-size: 1.2rem; }
-  .prose p { font-size: 1.3rem; line-height: 1.6; }   /* ~22 px: lectura cómoda en el celular */
-  .prose p.lead::first-letter { font-size: 3.2rem; }
+  .prose p { font-size: calc(1.3rem * var(--letra, 1)); line-height: 1.6; }   /* ~22 px: lectura cómoda en el celular */
+  .lectura { right: calc(0.9rem + 6px); }
   .nav-foot { font-size: 1rem; }
 }
 
@@ -215,7 +232,7 @@ body {
 }
 
 /* En capítulos con audio, subir el switcher de tema para no chocar con la pill */
-body.has-audio .theme-switch { bottom: calc(16px + 68px); }
+body.has-audio .lectura { bottom: calc(16px + 68px); }
 
 /* ===== Spans de karaoke (narración cap 1) ===== */
 .prose .w { cursor: pointer; transition: color 0.25s ease, background-color 0.15s ease; border-radius: 2px; }
@@ -528,10 +545,20 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus
 </aside>
 
 
-<div class="theme-switch" role="group" aria-label="Tema">
-  <button type="button" data-theme-set="oscuro">Oscuro</button>
-  <button type="button" data-theme-set="sepia">Sepia</button>
-  <button type="button" data-theme-set="claro">Claro</button>
+<div class="lectura">
+  <div class="lectura-panel" id="lectura-panel" role="group" aria-label="Opciones de lectura" hidden>
+    <div class="lectura-fila">
+      <button type="button" data-letra="-1" aria-label="Letra más pequeña">A−</button>
+      <span class="lectura-nivel" aria-live="polite">100 %</span>
+      <button type="button" data-letra="1" aria-label="Letra más grande">A+</button>
+    </div>
+    <div class="theme-switch" role="group" aria-label="Tema">
+      <button type="button" data-theme-set="oscuro">Oscuro</button>
+      <button type="button" data-theme-set="sepia">Sepia</button>
+      <button type="button" data-theme-set="claro">Claro</button>
+    </div>
+  </div>
+  <button type="button" class="lectura-btn" aria-expanded="false" aria-controls="lectura-panel" aria-label="Tamaño de letra y tema" title="Tamaño de letra y tema">Aa</button>
 </div>
 <script>
 (function(){
@@ -550,6 +577,42 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .ap-track:focus
     });
   });
   sync();
+})();
+</script>
+<script>
+(function(){
+  // Tamaño de letra: se guarda en este navegador y vale para todo el libro.
+  var NIVELES = [0.85, 1, 1.15, 1.3, 1.5, 1.75], CLAVE = 'bodega:letra';
+  var raiz = document.documentElement, caja = document.querySelector('.lectura');
+  var btn = caja.querySelector('.lectura-btn'), panel = caja.querySelector('.lectura-panel');
+  var nivel = caja.querySelector('.lectura-nivel'), botones = caja.querySelectorAll('[data-letra]');
+  function guardado(){ try { return parseFloat(localStorage.getItem(CLAVE)); } catch(e){ return NaN; } }
+  var i = NIVELES.indexOf(guardado()); if (i < 0) i = 1;
+  function pintar(){
+    raiz.style.setProperty('--letra', NIVELES[i]);
+    nivel.textContent = Math.round(NIVELES[i] * 100) + ' %';
+    botones[0].disabled = i === 0; botones[1].disabled = i === NIVELES.length - 1;
+  }
+  // Primer párrafo visible: al cambiar el tamaño se queda donde estaba.
+  function ancla(){
+    var ps = document.querySelectorAll('.prose p, .intro, .cap');
+    for (var k = 0; k < ps.length; k++) if (ps[k].getBoundingClientRect().bottom > 60) return ps[k];
+    return null;
+  }
+  botones.forEach(function(b){
+    b.addEventListener('click', function(){
+      var n = i + Number(b.dataset.letra); if (n < 0 || n >= NIVELES.length) return;
+      var el = window.scrollY > 0 ? ancla() : null, y = el && el.getBoundingClientRect().top;
+      i = n; pintar();
+      try { localStorage.setItem(CLAVE, NIVELES[i]); } catch(e){}
+      if (el) window.scrollBy(0, el.getBoundingClientRect().top - y);
+    });
+  });
+  function abrir(si){ panel.hidden = !si; btn.setAttribute('aria-expanded', si); }
+  btn.addEventListener('click', function(){ abrir(panel.hidden); });
+  document.addEventListener('click', function(e){ if (!panel.hidden && !caja.contains(e.target)) abrir(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !panel.hidden) { abrir(false); btn.focus(); } });
+  pintar();
 })();
 </script>
 
